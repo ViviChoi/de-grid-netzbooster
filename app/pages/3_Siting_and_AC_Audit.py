@@ -24,7 +24,7 @@ st.set_page_config(
 
 
 def _sample_audit_for_svg_scatter(df: pd.DataFrame) -> pd.DataFrame:
-    """Keep 100% of overloaded, peak-hour, and >=75% points; stratify <75% for crisp SVG speed."""
+    """Keep 100% of overloaded, peak-hour, and >=75% points; use 1-in-5 systematic subsample of <75%."""
     keep_mask = (
         df["is_ac_overloaded"]
         | df["is_peak_wind_hour"]
@@ -401,7 +401,9 @@ def main() -> None:
             line_dash="dash",
             line_color=utils.OKABE_ITO["crimson"],
             annotation_text="1.05 p.u. Upper Band",
-            annotation_position="bottom right",
+            annotation_position="bottom left",
+            annotation_bgcolor="rgba(255,255,255,0.88)",
+            annotation_font={"size": 11, "color": utils.OKABE_ITO["crimson"]},
         )
         fig_v.add_hline(
             y=0.95,

@@ -66,9 +66,25 @@ def main() -> None:
 
     peak_row = sw_df[sw_df["is_peak_wind_hour"]].iloc[0]
     peak_ts_str = pd.Timestamp(peak_row["timestamp"]).isoformat()
+    peak_label = f"Peak Wind (h{int(peak_row['hour_idx'])})"
+    north_share = float(kpis_doc["grid_stats"]["north_wind_share_pct"])
 
-    nb1_meta = siting_df[(siting_df["site_id"] == "sending_wind") & (siting_df["duration_h"] == 1.0)].iloc[0]
-    nb2_meta = siting_df[(siting_df["site_id"] == "dual_end") & (siting_df["duration_h"] == 2.0)].iloc[0]
+    nb1_meta = siting_df[(siting_df["duration_h"] == 1.0) & siting_df["is_best_for_duration"]].iloc[0]
+    nb2_meta = siting_df[siting_df["is_overall_winner"]].iloc[0]
+    nb1_site = str(nb1_meta["site_id"])
+    nb2_site = str(nb2_meta["site_id"])
+    nb1_dur = int(nb1_meta["duration_h"])
+    nb2_dur = int(nb2_meta["duration_h"])
+    nb1_buses = str(nb1_meta["buses"])
+    nb1_p = float(nb1_meta["p_nom_mw"])
+    nb1_e = float(nb1_meta["e_nom_mwh"])
+    nb2_p = float(nb2_meta["p_nom_mw"])
+    nb2_e = float(nb2_meta["e_nom_mwh"])
+    nb1_sat = int(nb1_meta["hours_soc_saturated"])
+    nb2_sat = int(nb2_meta["hours_soc_saturated"])
+    nb2_empty = int(nb2_meta["hours_soc_empty"])
+    nb2_full = int(nb2_meta["hours_soc_full"])
+    winner_sav_pct = float(nb2_meta["savings_vs_b_pct"])
 
     # -----------------------------------------------------------------------
     # KPI Cards
@@ -76,7 +92,6 @@ def main() -> None:
     c1, c2, c3, c4 = st.columns(4)
     with c1:
         total_wind_gwh = float(sw_df["total_wind_mw"].sum()) / 1e3
-        north_share = float(kpis_doc["grid_stats"]["north_wind_share_pct"])
         st.metric(
             label="168h Wind Energy / Peak Output",
             value=f"{total_wind_gwh:,.1f} GWh",
@@ -92,16 +107,16 @@ def main() -> None:
         )
     with c3:
         st.metric(
-            label="1h Netzbooster SOC Saturation (H3)",
-            value=f"{int(nb1_meta['hours_soc_saturated'])} / 168 h",
+            label=f"{nb1_dur}h Netzbooster SOC Saturation (H3)",
+            value=f"{nb1_sat} / 168 h",
             delta=f"{int(nb1_meta['hours_soc_empty'])}h empty · {int(nb1_meta['hours_soc_full'])}h full · {nb1_meta['efc']:.2f} EFC",
             delta_color="off",
         )
     with c4:
         st.metric(
-            label="2h Dual-End Saturation (≥1 Unit)",
-            value=f"{int(nb2_meta['hours_soc_saturated'])} / 168 h",
-            delta=f"{int(nb2_meta['hours_soc_empty'])}h empty · {int(nb2_meta['hours_soc_full'])}h full · {nb2_meta['efc']:.2f} EFC",
+            label=f"{nb2_dur}h Winner ({nb2_site}) Saturation (≥1 Unit)",
+            value=f"{nb2_sat} / 168 h",
+            delta=f"{nb2_empty}h empty · {nb2_full}h full · {nb2_meta['efc']:.2f} EFC",
             delta_color="off",
         )
 
@@ -148,13 +163,13 @@ def main() -> None:
         go.Scatter(
             x=sw_df["timestamp"],
             y=sw_df["north_wind_mw"] / 1e3,
-            name="Northern Wind Output (GW, 97.6% share)",
+            name=f"Northern Wind Output (GW, {north_share:.1f}% share)",
             mode="lines",
             line={"color": utils.OKABE_ITO["green"], "width": 1.8, "dash": "dot"},
             hovertemplate="%{x|%b %d %H:%M}<br>North Wind: %{y:.2f} GW<extra></extra>",
         )
     )
-    _add_peak_marker(fig_driver, peak_ts_str)
+    _add_peak_marker(fig_driver, peak_ts_str, peak_label)
     utils.apply_plotly_style(
         fig_driver,
         title="168-Hour Wind Surge & System Load (GW)",
@@ -183,7 +198,7 @@ def main() -> None:
                     hovertemplate=f"<b>{sc}</b><br>%{{x|%b %d %H:%M}}<br>Cost: €%{{y:,.1f}}k/h<extra></extra>",
                 )
             )
-        _add_peak_marker(fig_cost, peak_ts_str)
+        _add_peak_marker(fig_cost, peak_ts_str, peak_label)
         utils.apply_plotly_style(
             fig_cost,
             title="Hourly Redispatch 2.0 Cost (Thousand €/h)",
@@ -206,7 +221,7 @@ def main() -> None:
                     hovertemplate=f"<b>{sc}</b><br>%{{x|%b %d %H:%M}}<br>Curtailed: %{{y:,.1f}} MW<extra></extra>",
                 )
             )
-        _add_peak_marker(fig_curt, peak_ts_str)
+        _add_peak_marker(fig_curt, peak_ts_str, peak_label)
         utils.apply_plotly_style(
             fig_curt,
             title="Hourly Northern Wind Curtailment (MW)",
@@ -220,11 +235,11 @@ def main() -> None:
     # -----------------------------------------------------------------------
     st.subheader("3. 1h vs 2h Netzbooster State-of-Charge (SOC) & Multi-Day Saturation Reality")
     st.info(
-        "**Why 1h/2h BESS savings cap at 0.18% of Scenario B (H3):** Under strict 168h energy conservation "
-        "(RTE = 85%, zero commercial arbitrage), sustained multi-day wind congestion depletes or fills "
-        "short-duration batteries. For the **2h Dual-End Virtual Line (`EHV Bus 259 + EHV Bus 1797`)**, "
-        "aggregate SOC often hovers near **50%** while one terminal unit is pinned at **100% full** "
-        "and the opposing unit is pinned at **0% empty** (**137/168h** with ≥1 unit saturated)!"
+        f"**Why 1h/2h BESS savings cap at {winner_sav_pct:.2f}% of Scenario B (H3):** Under strict 168h energy conservation "
+        f"(RTE = 85%, zero commercial arbitrage), sustained multi-day wind congestion depletes or fills "
+        f"short-duration batteries. For the **{nb2_dur}h {nb2_meta['site_label']}** (`{nb2_site}`), "
+        f"aggregate SOC often hovers near **50%** while one terminal unit is pinned at **100% full** "
+        f"and the opposing unit is pinned at **0% empty** (**{nb2_sat}/168h** with ≥1 unit saturated)!"
     )
 
     nb1_df = mb_df[mb_df["scenario"] == "+Netzbooster (1h)"].sort_values("hour_idx").reset_index(drop=True)
@@ -244,7 +259,7 @@ def main() -> None:
             go.Scatter(
                 x=nb1_df["timestamp"],
                 y=nb1_df["bess_soc_pu"] * 100.0,
-                name="1h SOC (%) · sending_wind",
+                name=f"{nb1_dur}h SOC (%) · {nb1_site}",
                 mode="lines",
                 fill="tozeroy",
                 fillcolor="rgba(86, 180, 233, 0.18)",
@@ -259,7 +274,7 @@ def main() -> None:
             go.Scatter(
                 x=sat_1h["timestamp"],
                 y=sat_1h["bess_soc_pu"] * 100.0,
-                name="Saturated Hours (113/168h)",
+                name=f"Saturated Hours ({nb1_sat}/168h)",
                 mode="markers",
                 marker={"size": 5, "color": utils.OKABE_ITO["vermilion"]},
                 hovertemplate="%{x|%b %d %H:%M}<br>Saturated SOC: %{y:.1f}%<extra></extra>",
@@ -267,29 +282,36 @@ def main() -> None:
             row=1,
             col=1,
         )
-        net_mw_1h = nb1_df["bess_charge_mw"] - nb1_df["bess_discharge_mw"]
         fig_nb1.add_trace(
             go.Bar(
                 x=nb1_df["timestamp"],
-                y=net_mw_1h,
-                name="Charge (+MW) / Discharge (-MW)",
-                marker_color=[
-                    utils.OKABE_ITO["green"] if v >= 0 else utils.OKABE_ITO["amber"]
-                    for v in net_mw_1h
-                ],
-                hovertemplate="%{x|%b %d %H:%M}<br>Net Power: %{y:+.1f} MW<extra></extra>",
+                y=nb1_df["bess_charge_mw"],
+                name="Charge (+MW)",
+                marker_color=utils.OKABE_ITO["green"],
+                hovertemplate="%{x|%b %d %H:%M}<br>Charge: +%{y:.1f} MW<extra></extra>",
+            ),
+            row=2,
+            col=1,
+        )
+        fig_nb1.add_trace(
+            go.Bar(
+                x=nb1_df["timestamp"],
+                y=-nb1_df["bess_discharge_mw"],
+                name="Discharge (-MW)",
+                marker_color=utils.OKABE_ITO["amber"],
+                hovertemplate="%{x|%b %d %H:%M}<br>Discharge: %{y:.1f} MW<extra></extra>",
             ),
             row=2,
             col=1,
         )
         utils.apply_plotly_style(
             fig_nb1,
-            title="1h Single-Site Netzbooster (Bus 259 · 250 MW / 250 MWh)",
+            title=f"{nb1_dur}h Best · {nb1_buses} ({nb1_p:,.0f} MW / {nb1_e:,.0f} MWh)",
             height=480,
         )
-        fig_nb1.update_layout(margin={"t": 112})
+        fig_nb1.update_layout(barmode="relative", margin={"t": 122})
         fig_nb1.update_yaxes(title_text="SOC (%)", range=[-3, 106], row=1, col=1)
-        fig_nb1.update_yaxes(title_text="MW", range=[-275, 275], row=2, col=1)
+        fig_nb1.update_yaxes(title_text="MW", range=[-nb1_p * 1.1, nb1_p * 1.1], row=2, col=1)
         st.plotly_chart(fig_nb1, width="stretch", theme=None)
 
     with soc_r:
@@ -305,7 +327,7 @@ def main() -> None:
             go.Scatter(
                 x=nb2_df["timestamp"],
                 y=nb2_df["bess_min_unit_soc_pu"] * 100.0,
-                name="Min Unit SOC (86h empty)",
+                name=f"Min Unit SOC ({nb2_empty}h empty)",
                 mode="lines",
                 line={"color": utils.OKABE_ITO["amber"], "width": 1.3, "dash": "dash"},
                 hovertemplate="%{x|%b %d %H:%M}<br>Min Unit SOC: %{y:.1f}%<extra></extra>",
@@ -317,7 +339,7 @@ def main() -> None:
             go.Scatter(
                 x=nb2_df["timestamp"],
                 y=nb2_df["bess_max_unit_soc_pu"] * 100.0,
-                name="Max Unit SOC (84h full)",
+                name=f"Max Unit SOC ({nb2_full}h full)",
                 mode="lines",
                 fill="tonexty",
                 fillcolor="rgba(0, 158, 115, 0.14)",
@@ -339,35 +361,44 @@ def main() -> None:
             row=1,
             col=1,
         )
-        net_mw_2h = nb2_df["bess_charge_mw"] - nb2_df["bess_discharge_mw"]
         fig_nb2.add_trace(
             go.Bar(
                 x=nb2_df["timestamp"],
-                y=net_mw_2h,
-                name="Charge (+MW) / Discharge (-MW)",
-                marker_color=[
-                    utils.OKABE_ITO["green"] if v >= 0 else utils.OKABE_ITO["amber"]
-                    for v in net_mw_2h
-                ],
-                hovertemplate="%{x|%b %d %H:%M}<br>Net Power: %{y:+.1f} MW<extra></extra>",
+                y=nb2_df["bess_charge_mw"],
+                name="Charge (+MW)",
+                marker_color=utils.OKABE_ITO["green"],
+                hovertemplate="%{x|%b %d %H:%M}<br>Charge: +%{y:.1f} MW<extra></extra>",
+            ),
+            row=2,
+            col=1,
+        )
+        fig_nb2.add_trace(
+            go.Bar(
+                x=nb2_df["timestamp"],
+                y=-nb2_df["bess_discharge_mw"],
+                name="Discharge (-MW)",
+                marker_color=utils.OKABE_ITO["amber"],
+                hovertemplate="%{x|%b %d %H:%M}<br>Discharge: %{y:.1f} MW<extra></extra>",
             ),
             row=2,
             col=1,
         )
         utils.apply_plotly_style(
             fig_nb2,
-            title="2h Dual-End Virtual Line (250 MW / 500 MWh · Unit Envelope)",
+            title=f"{nb2_dur}h Winner: {nb2_site} ({nb2_p:,.0f} MW / {nb2_e:,.0f} MWh · Unit Envelope)",
             height=480,
         )
-        fig_nb2.update_layout(margin={"t": 112})
+        fig_nb2.update_layout(barmode="relative", margin={"t": 122})
         fig_nb2.update_yaxes(title_text="SOC (%)", range=[-3, 106], row=1, col=1)
-        fig_nb2.update_yaxes(title_text="MW", range=[-275, 275], row=2, col=1)
+        fig_nb2.update_yaxes(title_text="MW", range=[-nb2_p * 1.1, nb2_p * 1.1], row=2, col=1)
         st.plotly_chart(fig_nb2, width="stretch", theme=None)
 
     # -----------------------------------------------------------------------
     # Expandable Raw Hourly Ledger
     # -----------------------------------------------------------------------
-    with st.expander("Inspect Hourly Mode B Ledger (840 rows across 5 scenarios)"):
+    with st.expander(
+        f"Inspect Hourly Mode B Ledger ({len(mb_df):,} rows across {mb_df['scenario'].nunique()} scenarios)"
+    ):
         scenario_filter = st.selectbox("Filter Scenario", utils.MODE_B_SCENARIO_ORDER, index=4)
         sub_tbl = mb_df[mb_df["scenario"] == scenario_filter].copy()
         st.dataframe(sub_tbl, width="stretch", hide_index=True)

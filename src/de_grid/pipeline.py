@@ -788,7 +788,7 @@ def _evaluate_hypotheses(
                 f"{int(winner['hours_soc_saturated'])}/168h ({int(winner['duration_h'])}h winner)"
             ),
             "evidence_summary": (
-                f"Corridor siting drives stark spread (EUR 0/MW*wk non-critical vs "
+                f"Corridor siting drives stark spread (EUR {ctrl_spw:,.0f}/MW*wk non-critical vs "
                 f"EUR {float(best_1h['savings_per_mw_eur_week']):,.0f} 1h sending and "
                 f"EUR {float(winner['savings_per_mw_eur_week']):,.0f} {int(winner['duration_h'])}h {winner['site_id']}), "
                 f"while multi-day wind congestion saturates 1h/2h SOC and caps total savings at "

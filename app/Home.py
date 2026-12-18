@@ -42,9 +42,9 @@ def _render_verdict_card(row: pd.Series) -> None:
     st.markdown(
         f"""
         <div class="verdict-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; margin-bottom:0.4rem;">
                 <span style="font-weight:700; font-size:0.98rem; color:#0F4C81;">{hid} · {title}</span>
-                <span class="{badge_cls}">{verdict_esc}</span>
+                <span class="{badge_cls}" style="flex-shrink:0;">{verdict_esc}</span>
             </div>
             <div style="font-size:0.94rem; font-weight:700; color:#111827; margin-bottom:0.25rem;">
                 {headline}

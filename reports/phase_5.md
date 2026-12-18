@@ -55,7 +55,7 @@ Verified at `1440×1100` viewport in Google Chrome (`browse` MCP) and via Stream
 
 ## 4. Saved Screenshots (`docs/screenshots/`)
 
-- [home.png](file:///Users/macmini/Desktop/battery%20Project/04_DE_grid_netzbooster/docs/screenshots/home.png) (`397 KB`)
-- [n1_simulator.png](file:///Users/macmini/Desktop/battery%20Project/04_DE_grid_netzbooster/docs/screenshots/n1_simulator.png) (`345 KB`)
-- [stress_week_soc.png](file:///Users/macmini/Desktop/battery%20Project/04_DE_grid_netzbooster/docs/screenshots/stress_week_soc.png) (`271 KB`)
-- [siting_and_ac_audit.png](file:///Users/macmini/Desktop/battery%20Project/04_DE_grid_netzbooster/docs/screenshots/siting_and_ac_audit.png) (`361 KB`)
+- [home.png](../docs/screenshots/home.png) (`397 KB`)
+- [n1_simulator.png](../docs/screenshots/n1_simulator.png) (`345 KB`)
+- [stress_week_soc.png](../docs/screenshots/stress_week_soc.png) (`271 KB`)
+- [siting_and_ac_audit.png](../docs/screenshots/siting_and_ac_audit.png) (`361 KB`)

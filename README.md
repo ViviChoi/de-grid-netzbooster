@@ -45,7 +45,7 @@ Evaluated over **SimBench hours `2855..3022`** (`2016-04-29 00:00` to `2016-05-0
 | **H1** | Copper-plate market illusion triggers severe physical & N-1 overloads | **PASS** | **`361.05%`** peak AC loading (`168/168h` overloaded, `2,014,259 MVA·h` excess); **`809.99%`** worst N-1 AC (`EHV Line 825`) | `168h` SimBench EHV benchmark, not confidential TSO SCADA topology |
 | **H2** | PST topological flow control cuts Redispatch 2.0 cost & wind curtailment | **PASS** | **`−€3,097,339` (`−2.51%`)** cost & **`−31,778.0 MWh` (`−43.83%`)** wind curtailment vs Scenario A | Continuous `±15°` PST phase shift without discrete tap step losses |
 | **H3** | Netzbooster siting spread & multi-day `1h`/`2h` SOC saturation attenuation | **PASS** | **`€862/MW·wk`** (`dual_end 2h`) vs **`€0/MW·wk`** (`non_critical`); **`113/168h`** (`1h`) & **`137/168h`** (`2h`) saturated | Regulated transmission buffer with `€57.57/MWh` wholesale loss settlement (no commercial arbitrage) |
-| **H4** | DC-SCLOPF vs full AC PF residual excursions & `95%` margin tightening | **MIXED** | **`1,672 → 1,080`** AC overloaded line-hours (`−35.4%`); peak AC `130.20% → 123.13%` (`V ∈ [0.9831, 1.1340] p.u.`) | Native SimBench PV setpoints (`1.068–1.092 p.u.`) & single-slack active loss pickup drive residual `Q`/`V` excursions |
+| **H4** | DC-SCLOPF vs full AC PF residual excursions & `95%` margin tightening | **MIXED** | **`1,672 → 1,080`** AC overloaded line-hours (`−35.4%`); peak AC `130.20% → 123.13%` (`V ∈ [0.9831, 1.1340] p.u.` @ `s_max_pu = 0.95`; `1.00` is `[0.9830, 1.1341] p.u.`) | Native SimBench PV setpoints (`1.068–1.092 p.u.`) & single-slack active loss pickup drive residual `Q`/`V` excursions |
 
 ---
 
@@ -131,7 +131,7 @@ Every optimal DC-SCLOPF schedule (`Scenario A, B, B_095, C_dual_end_2h, C_Winner
 
 ## Quick Reproduction (`<= 5` Commands)
 
-**Web Dashboard Only** *(lightweight: 5 packages, loads precomputed `3.24 MiB` `data/processed/` in `< 1s`, zero solver deps)*:
+**Web Dashboard Only** *(lightweight: 5 packages, precomputed `3.24 MiB` `data/processed/`; `~0.4–0.8s` server boot, `~2.4s` cold `Home.py` import, `~0.2s` warm render, zero solver deps)*:
 
 ```bash
 python3.11 -m venv .venv_app && .venv_app/bin/pip install -r requirements.txt

@@ -48,7 +48,7 @@ Created an isolated Python 3.11 virtual environment outside the repository using
 
 ## 4. Exact Local Handoff Status
 
-- **Repository Location**: `/Users/macmini/Desktop/battery Project/04_DE_grid_netzbooster`
+- **Repository Location**: `04_DE_grid_netzbooster` (local working copy on branch `feat/de-grid-netzbooster`)
 - **Active Branch**: `feat/de-grid-netzbooster`
 - **Remote / Push Status**: **100% LOCAL — NO `gh repo create` and NO `git push` executed**, per Task 6 requirements.
 - **Pending User Action for Public Release** *(optional, when ready)*:
