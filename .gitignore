@@ -1,0 +1,23 @@
+# Python & virtual environments
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets & local-only artifacts
+.env
+.env.*
+!.env.example
+data/raw/
+references/
+study/
+.superpowers/
+
+# OS & editor
+.DS_Store
+*.swp
+.vscode/
+.idea/
