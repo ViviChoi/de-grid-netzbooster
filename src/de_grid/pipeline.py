@@ -612,7 +612,7 @@ def _build_h4_audit_tables(
             pd.DataFrame(
                 {
                     "scenario": sc_label,
-                    "s_max_pu": np.float32(s_max_pu),
+                    "s_max_pu": float(s_max_pu),
                     "hour_idx": sampled_hours.astype(np.int16),
                     "is_peak_wind_hour": sampled_hours == pk,
                     "line_name": line_idx.to_numpy()[l_pos],
@@ -657,6 +657,46 @@ def _build_h4_audit_tables(
         )
 
     return pd.concat(audit_frames, ignore_index=True), pd.concat(bus_frames, ignore_index=True)
+
+
+def _write_kpis_with_exact_sizes(
+    kpis_path: Path,
+    target_dir: Path,
+    kpis_payload: dict[str, Any],
+    max_iters: int = 6,
+) -> tuple[dict[str, int], int]:
+    """Write kpis_summary.json using fixed-point iteration so recorded file sizes match disk."""
+    kpis_path.write_text(json.dumps(kpis_payload, indent=2), encoding="utf-8")
+
+    for _ in range(max_iters):
+        file_sizes = {
+            p.name: p.stat().st_size
+            for p in sorted(target_dir.iterdir())
+            if p.is_file() and (p.suffix in {".parquet", ".json"})
+        }
+        total_bytes = int(sum(file_sizes.values()))
+        if total_bytes >= _MAX_PROCESSED_BYTES:
+            raise RuntimeError(
+                f"Total processed artifacts size {total_bytes / 1e6:.2f} MB exceeds 10 MB limit"
+            )
+
+        kpis_payload["artifact_sizes_bytes"] = {
+            **file_sizes,
+            "total_bytes": total_bytes,
+            "total_mb": round(total_bytes / (1024 * 1024), 4),
+        }
+        kpis_path.write_text(json.dumps(kpis_payload, indent=2), encoding="utf-8")
+
+        actual_self = kpis_path.stat().st_size
+        actual_total = sum(
+            p.stat().st_size
+            for p in target_dir.iterdir()
+            if p.is_file() and (p.suffix in {".parquet", ".json"})
+        )
+        if actual_self == file_sizes[kpis_path.name] and actual_total == total_bytes:
+            return file_sizes, total_bytes
+
+    raise RuntimeError("Failed to stabilize artifact_sizes_bytes in kpis_summary.json")
 
 
 def _evaluate_hypotheses(
@@ -1092,36 +1132,11 @@ def run_pipeline(
         "h4_audit": h4_summary,
         "hypotheses": verdicts_df.to_dict(orient="records"),
     }
-    kpis_path.write_text(json.dumps(kpis_payload, indent=2), encoding="utf-8")
-
-    file_sizes = {
-        p.name: p.stat().st_size
-        for p in sorted(target_dir.iterdir())
-        if p.is_file() and (p.suffix in {".parquet", ".json"})
-    }
-    total_bytes = int(sum(file_sizes.values()))
-    if total_bytes >= _MAX_PROCESSED_BYTES:
-        raise RuntimeError(
-            f"Total processed artifacts size {total_bytes / 1e6:.2f} MB exceeds 10 MB limit"
-        )
-
-    kpis_payload["artifact_sizes_bytes"] = {
-        **file_sizes,
-        "total_bytes": total_bytes,
-        "total_mb": round(total_bytes / (1024 * 1024), 4),
-    }
-    kpis_path.write_text(json.dumps(kpis_payload, indent=2), encoding="utf-8")
-
-    # Refresh final byte count after writing final JSON
-    total_bytes_final = sum(
-        p.stat().st_size
-        for p in target_dir.iterdir()
-        if p.is_file() and p.suffix in {".parquet", ".json"}
+    file_sizes, total_bytes_final = _write_kpis_with_exact_sizes(
+        kpis_path=kpis_path,
+        target_dir=target_dir,
+        kpis_payload=kpis_payload,
     )
-    if total_bytes_final >= _MAX_PROCESSED_BYTES:
-        raise RuntimeError(
-            f"Total processed artifacts size {total_bytes_final / 1e6:.2f} MB exceeds 10 MB limit"
-        )
 
     logger.info(
         "Pipeline finished in %.1fs | total processed size=%.2f MB (%d files)",

@@ -3,10 +3,13 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
 import yaml
+
+from de_grid.pipeline import _build_h4_audit_tables, _write_kpis_with_exact_sizes
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -65,12 +68,17 @@ def test_processed_artifacts_exist_zero_nans_and_under_10mb() -> None:
     assert "top5_n1_contingencies" in kpis
     assert "h4_audit" in kpis
 
-    total_bytes = sum(
-        p.stat().st_size
+    actual_sizes = {
+        p.name: p.stat().st_size
         for p in PROCESSED_DIR.iterdir()
         if p.is_file() and p.suffix in {".parquet", ".json"}
-    )
+    }
+    total_bytes = sum(actual_sizes.values())
     assert total_bytes < 10 * 1024 * 1024, f"data/processed/ exceeds 10 MB: {total_bytes} bytes"
+    assert kpis["artifact_sizes_bytes"]["kpis_summary.json"] == actual_sizes["kpis_summary.json"]
+    assert kpis["artifact_sizes_bytes"]["total_bytes"] == total_bytes
+    for fname, sz in actual_sizes.items():
+        assert kpis["artifact_sizes_bytes"][fname] == sz
 
 
 def test_mode_a_peak_n1_contracts_and_physics() -> None:
@@ -182,12 +190,15 @@ def test_dc_vs_ac_audit_and_hypotheses_verdicts() -> None:
     kpis = json.loads((PROCESSED_DIR / "kpis_summary.json").read_text(encoding="utf-8"))
 
     assert set(audit["scenario"].unique()) == {"+PST", "+Netzbooster"}
+    assert audit["s_max_pu"].dtype == np.float64
+    assert (audit["s_max_pu"] == 0.95).sum() > 0
+    assert (audit["s_max_pu"] == 1.0).sum() > 0
     assert {round(float(x), 2) for x in audit["s_max_pu"].unique()} == {0.95, 1.00}
     assert bool(audit["is_peak_wind_hour"].any())
 
     # DC SCLOPF loading strictly respects respective thermal limit
-    dc_100 = audit[np.isclose(audit["s_max_pu"], 1.00)]["dc_loading_pct"].max()
-    dc_095 = audit[np.isclose(audit["s_max_pu"], 0.95)]["dc_loading_pct"].max()
+    dc_100 = audit[audit["s_max_pu"] == 1.0]["dc_loading_pct"].max()
+    dc_095 = audit[audit["s_max_pu"] == 0.95]["dc_loading_pct"].max()
     assert float(dc_100) <= 100.0 + 1e-2
     assert float(dc_095) <= 95.0 + 1e-2
 
@@ -199,3 +210,55 @@ def test_dc_vs_ac_audit_and_hypotheses_verdicts() -> None:
     h4 = kpis["h4_audit"]
     assert h4["netzbooster_095"]["ac_overloaded_line_instances"] < h4["netzbooster_100"]["ac_overloaded_line_instances"]
     assert h4["netzbooster_095"]["max_ac_line_loading_pct"] < h4["netzbooster_100"]["max_ac_line_loading_pct"]
+
+
+def test_pipeline_helpers_float64_and_exact_kpis_sizes(tmp_path: Path) -> None:
+    """Directly verify fixed pipeline helpers: float64 s_max_pu and fixed-point kpis_summary.json sizes."""
+    dummy_pq = tmp_path / "dummy.parquet"
+    pd.DataFrame({"x": [1, 2, 3]}).to_parquet(dummy_pq, index=False)
+
+    kpis_p = tmp_path / "kpis_summary.json"
+    payload = {"kpis": {"example": 1.0}}
+    sizes, total = _write_kpis_with_exact_sizes(kpis_p, tmp_path, payload)
+
+    written = json.loads(kpis_p.read_text(encoding="utf-8"))
+    assert sizes["kpis_summary.json"] == kpis_p.stat().st_size
+    assert written["artifact_sizes_bytes"]["kpis_summary.json"] == kpis_p.stat().st_size
+    assert written["artifact_sizes_bytes"]["dummy.parquet"] == dummy_pq.stat().st_size
+    assert written["artifact_sizes_bytes"]["total_bytes"] == total
+    assert total == dummy_pq.stat().st_size + kpis_p.stat().st_size
+
+    mock_grid = SimpleNamespace(
+        lines=pd.DataFrame(
+            {"bus0": ["B0"], "bus1": ["B1"], "corridor_type": ["North-South"], "s_nom": [500.0]},
+            index=pd.Index(["L0"]),
+        ),
+        buses=pd.DataFrame(
+            {"v_nom": [380.0, 380.0], "region": ["North", "South"]},
+            index=pd.Index(["B0", "B1"]),
+        ),
+    )
+    mock_sw = SimpleNamespace(peak_hour_idx=0)
+    mock_cfg = SimpleNamespace(margins=SimpleNamespace(v_min_pu=0.95, v_max_pu=1.05))
+    idx_h = pd.Index([0], name="snapshot")
+    ac_100 = SimpleNamespace(
+        dc_line_loading_pct=pd.DataFrame({"L0": [99.0]}, index=idx_h),
+        ac_line_loading_pct=pd.DataFrame({"L0": [104.0]}, index=idx_h),
+        bus_vm_pu=pd.DataFrame({"B0": [1.01], "B1": [0.99]}, index=idx_h),
+    )
+    ac_095 = SimpleNamespace(
+        dc_line_loading_pct=pd.DataFrame({"L0": [94.5]}, index=idx_h),
+        ac_line_loading_pct=pd.DataFrame({"L0": [98.0]}, index=idx_h),
+        bus_vm_pu=pd.DataFrame({"B0": [1.00], "B1": [1.00]}, index=idx_h),
+    )
+
+    audit_df, buses_df = _build_h4_audit_tables(
+        grid=mock_grid,
+        sw=mock_sw,
+        cfg=mock_cfg,
+        cases=[("+PST", 1.00, ac_100), ("+PST", 0.95, ac_095)],
+    )
+    assert audit_df["s_max_pu"].dtype == np.float64
+    assert buses_df["s_max_pu"].dtype == np.float64
+    assert int((audit_df["s_max_pu"] == 0.95).sum()) == 1
+    assert int((audit_df["s_max_pu"] == 1.0).sum()) == 1

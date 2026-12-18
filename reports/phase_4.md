@@ -15,7 +15,7 @@ Command executed cleanly from `config.yaml`:
   - Stage 3C (8-variant 168h Netzbooster matrix): `256.09 s`
   - Stage 4 (full 168h AC PF audits + `s_max_pu = 0.95` H4 runs): `334.44 s`
   - Mode A peak-hour N-1 package (`44` AC PFs): `13.42 s`
-- **Total `data/processed/` Footprint**: **`3,391,868` bytes (`3.23 MiB`, `3.39 MB`)** across `12` files — strictly under the `10 MB` Streamlit Cloud limit, with **`0` NaNs** in every file.
+- **Total `data/processed/` Footprint**: **`3,392,547` bytes (`3.24 MiB`, `3.39 MB`)** across `12` files — strictly under the `10 MB` Streamlit Cloud limit, with **`0` NaNs** in every file.
 
 | Artifact (`data/processed/`) | Rows × Cols | Size (bytes) | Purpose |
 | :--- | ---: | ---: | :--- |
@@ -26,11 +26,11 @@ Command executed cleanly from `config.yaml`:
 | `mode_a_peak_n1_buses.parquet` | 25,124 × 6 | 172,910 | Peak hour `N-0` + Top-10 `N-1` AC bus voltages × 4 scenarios |
 | `mode_a_summary.parquet` | 44 × 13 | 10,638 | Per-outage × scenario KPI summary (`100%` AC converged) |
 | `mode_b_hourly_dispatch.parquet` | 840 × 26 | 70,530 | 168h ledger across 5 scenarios (`Copper-Plate` → `NB 2h`) |
-| `siting_comparison.parquet` | 8 × 27 | 19,685 | 4 siting × 2 duration 168h Netzbooster economic/SOC matrix |
-| `dc_vs_ac_audit.parquet` | 100,206 × 18 | 1,891,904 | DC vs AC loading comparison (`1.00` vs `0.95`)* |
+| `siting_comparison.parquet` | 8 × 28 | 19,685 | 4 siting × 2 duration 168h Netzbooster economic/SOC matrix |
+| `dc_vs_ac_audit.parquet` | 100,206 × 18 | 1,892,024 | DC vs AC loading comparison (`1.00` vs `0.95`)* |
 | `dc_vs_ac_buses.parquet` | 2,284 × 12 | 65,370 | 571-bus 168h min/mean/max voltage summary (`1.00` vs `0.95`) |
 | `hypotheses_verdicts.parquet` | 4 × 7 | 7,924 | Formal H1–H4 verdicts & evidence strings |
-| `kpis_summary.json` | — | 14,079 | Headline KPIs, Top-5 N-1 table, H4 summary, byte inventory |
+| `kpis_summary.json` | — | 14,638 | Headline KPIs, Top-5 N-1 table, H4 summary, byte inventory |
 
 *\*`dc_vs_ac_audit.parquet` includes 100% of peak wind hour `96` (`849` lines), every `12h` full-grid snapshot, and 100% of line-hours across all `168h` where `max(DC, AC) >= 50%` (capturing 100% of all AC-overloaded line-hours).*
 

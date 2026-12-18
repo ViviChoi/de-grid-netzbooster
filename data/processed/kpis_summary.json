@@ -348,10 +348,10 @@
     }
   ],
   "artifact_sizes_bytes": {
-    "dc_vs_ac_audit.parquet": 1891904,
+    "dc_vs_ac_audit.parquet": 1892024,
     "dc_vs_ac_buses.parquet": 65370,
     "hypotheses_verdicts.parquet": 7924,
-    "kpis_summary.json": 14079,
+    "kpis_summary.json": 14638,
     "mode_a_peak_n1_buses.parquet": 172910,
     "mode_a_peak_n1_lines.parquet": 1007375,
     "mode_a_summary.parquet": 10638,
@@ -360,7 +360,7 @@
     "stress_week_inputs.parquet": 36646,
     "topology_buses.parquet": 27710,
     "topology_lines.parquet": 67097,
-    "total_bytes": 3391868,
-    "total_mb": 3.2347
+    "total_bytes": 3392547,
+    "total_mb": 3.2354
   }
 }
