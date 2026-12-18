@@ -31,7 +31,7 @@ Executed `.venv/bin/python -m de_grid.smoke_check`:
   - `pandapower.runpp(net, numba=False)`: `converged = True`.
   - `PyPSA` AC alignment fixes documented in `docs/DEVIATIONS.md` (`DEV-001`, `DEV-002`):
     - Passed `extra_line_data=True` and corrected `Line.s_nom = sqrt(3) * vn_kv * max_i_ka * parallel`.
-    - Cleared unknown custom SimBench `std_type` (`Typ_x_380/220`) and populated per-`s_nom` transformer `r, x, g, b, s_nom` directly from `net.trafo`.
+    - Cleared unknown custom SimBench `std_type` (`Typ_x_380/220`) and populated per-`s_nom` transformer `r, x, g, b, s_nom, tap_ratio, tap_side` directly from `net.trafo` (without double `parallel` scaling on `r, x, g, b`).
     - Matched `Ext_grid 2..7` `p_set` to `pandapower` slack injections and seeded `v_mag_pu` to the median PV setpoint (`1.092 p.u.`) after `n.lpf()` (avoiding initial mismatch across `0.06 km`, `x_pu ~ 1e-7` substation jumpers).
   - `PyPSA n.pf(use_seed=True)`: `converged = True` (`5` iterations, residual error `1.92e-08`).
   - **Agreement against `pandapower.runpp()`**:
@@ -47,10 +47,10 @@ Tested on 2-snapshot subsets (`["t0", "t1"]`) of the `571`-bus EHV network with 
 | `optimize_security_constrained(branch_outages=..., solver_name="highs")` + `StorageUnit` | Native PASS | `('ok', 'optimal')`; `0.07s` HiGHS solve (`P-D gap 8.99e-16`). Note: pass `include_objective_constant=False` inside `model_kwargs={...}` rather than top-level `**kwargs`. |
 | `optimize_security_constrained(...)` + `committable=True` | Native PASS (MILP) | `('ok', 'optimal')`; emits `LinopySemanticsWarning` on `status.shift(snapshot=1)` in `pypsa/optimization/constraints.py:258`. Continuous marginal/ramping preferred for 168h LP tractability unless discrete UC is needed. |
 | `Transformer` `phase_shift_min` / `phase_shift_max` | **Not native** (`False`) | `Transformer.phase_shift` is a static float in `PyPSA 1.2.4` and is omitted from `define_kirchhoff_voltage_constraints()`. |
-| Native `linopy` KVL PST (`Transformer-phase_shift`) + `BODF` SCLOPF | Verified PASS | Added bounded `linopy` angle variable (`±15°` in rad) to PyPSA's native `Kirchhoff-Voltage-Law` using `n.cycle_matrix(apply_weights=False) * 1e5` plus `sub_network.calculate_BODF()` N-1 constraints (`('ok', 'optimal')`, `P-D gap 9.89e-16`; zero custom PTDF/LODF matrices). |
+| Native `linopy` KVL PST (`Transformer-phase_shift`) + `BODF` SCLOPF | Verified PASS | Added bounded `linopy` angle variable (`±15°` in rad) to PyPSA's native `Kirchhoff-Voltage-Law` using `n.cycle_matrix(apply_weights=False) * 1e5` plus `sub_network.calculate_BODF()` N-1 constraints (`('ok', 'optimal')`, `P-D gap 9.89e-16`, EHV `lpf()` parity `6.92e-10 MW`, and 3-bus non-zero `-0.7639°` PST test matching `lpf()`, `lpf_contingency()`, and `pf()`; zero custom PTDF/LODF matrices). |
 
 ## 4. Test & Isolation Verification
 
-- `make smoke`: `SMOKE OK | code=1-EHV-mixed--0-sw buses=571 lines=849 trafos=209 | max_vm_diff=1.97e-11 max_p0_diff=7.84e-09 MW | sclopf_storage=ok sclopf_commit=ok pst_native=False pst_linopy_kvl_sclopf=ok`
-- `make test` (`.venv/bin/python -m pytest -v`): `4 passed in 1.84s` (`test_core_imports`, `test_config_schema`, `test_requirements_isolation`, `test_highs_solver_with_pypsa`).
+- `make smoke`: `SMOKE OK | code=1-EHV-mixed--0-sw buses=571 lines=849 trafos=209 | max_vm_diff=1.97e-11 max_p0_diff=7.84e-09 MW | ehv_pst_lpf_diff=6.92e-10 MW | sclopf_storage=ok sclopf_commit=ok pst_native=False pst_linopy_kvl_sclopf=ok`
+- `make test` (`.venv/bin/python -m pytest -v tests/test_smoke_env.py`): `5 passed in 2.43s` (`test_core_imports`, `test_config_schema`, `test_requirements_isolation`, `test_highs_solver_with_pypsa`, `test_pst_linopy_kvl_sclopf_and_pf_parity`).
 - `make check-app-env`: `requirements.txt clean: ['numpy', 'pandas', 'plotly', 'pyarrow', 'streamlit']`.
