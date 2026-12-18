@@ -1,0 +1,47 @@
+seed: 42
+simbench_code: "1-EHV-mixed--0-sw"
+
+stress_week:
+  hours: 168
+  start_step: 0
+  peak_hour_idx: 0
+  resolution_min: 15
+
+scaling:
+  wind_scale: 1.0
+  load_scale: 1.0
+
+costs:
+  marginal_eur_mwh:
+    wind: 0.0
+    solar: 0.0
+    nuclear: 12.0
+    lignite: 38.0
+    hard_coal: 62.0
+    gas: 88.0
+    oil: 145.0
+    other: 95.0
+    slack: 300.0
+  redispatch_up_eur_mwh: 120.0
+  redispatch_down_eur_mwh: 25.0
+  wind_curtailment_eur_mwh: 60.0
+
+pst:
+  count: 3
+  min_deg: -15.0
+  max_deg: 15.0
+
+netzbooster:
+  p_nom_mw: 250.0
+  durations_h:
+    - 1.0
+    - 2.0
+  rte: 0.85
+  c_deg_eur_mwh: 2.0
+
+margins:
+  default_s_max_pu: 1.00
+  tight_s_max_pu: 0.95
+  v_min_pu: 0.95
+  v_max_pu: 1.05
+  top_n_contingencies: 10
