@@ -3,9 +3,12 @@ simbench_code: "1-EHV-mixed--0-sw"
 
 stress_week:
   hours: 168
-  start_step: 0
-  peak_hour_idx: 0
+  start_step: 11420
+  start_hour: 2855
+  peak_hour_idx: 96
+  peak_hour_global: 2951
   resolution_min: 15
+  split_lat: 51.0
 
 scaling:
   wind_scale: 1.0
@@ -15,6 +18,7 @@ costs:
   marginal_eur_mwh:
     wind: 0.0
     solar: 0.0
+    hydro: 0.0
     nuclear: 12.0
     lignite: 38.0
     hard_coal: 62.0
@@ -30,6 +34,10 @@ pst:
   count: 3
   min_deg: -15.0
   max_deg: 15.0
+  names:
+    - "EHV Trafo 93"
+    - "EHV Trafo 79"
+    - "EHV Trafo 35"
 
 netzbooster:
   p_nom_mw: 250.0
