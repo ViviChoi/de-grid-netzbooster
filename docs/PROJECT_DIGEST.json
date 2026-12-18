@@ -1,0 +1,837 @@
+{
+  "schema_version": "1.0.0",
+  "project": {
+    "name": "de-grid-netzbooster",
+    "title": "German EHV Congestion, Redispatch 2.0 & Netzbooster Workbench",
+    "license": "MIT (Copyright 2026 Jiawen)",
+    "branch": "feat/de-grid-netzbooster",
+    "publication_status": "local_only_pending_release",
+    "honesty_notice": "Stylized Open German EHV Benchmark (SimBench 1-EHV-mixed) \u00b7 PyPSA SCLOPF + AC Power Flow Verified \u2014 NOT confidential TSO SCADA topology.",
+    "scale_caveat": "This repository models 168 contiguous high-wind hours on an open 571-bus 380/220 kV benchmark grid. Do NOT extrapolate 168-hour simulation totals directly to national annual German Redispatch 2.0 figures."
+  },
+  "metadata": {
+    "simbench_code": "1-EHV-mixed--0-sw",
+    "stress_week_start_hour": 2855,
+    "stress_week_end_hour": 3022,
+    "stress_week_start_ts": "2016-04-29 00:00:00",
+    "stress_week_end_ts": "2016-05-05 23:00:00",
+    "peak_hour_idx": 96,
+    "peak_hour_global": 2951,
+    "peak_hour_ts": "2016-05-03 00:00:00",
+    "wind_scale": 1.0,
+    "load_scale": 1.0,
+    "dc_audit_sampling_rule": "Includes peak hour (96), every 12h full-grid snapshot, and 100% of line-hours with max(DC, AC) >= 50%.",
+    "timings_seconds": {
+      "phase1_network_and_week_s": 3.04,
+      "stage1_2_copper_plate_and_screening_s": 21.34,
+      "stage3_ab_sclopf_s": 47.2,
+      "stage3_c_siting_matrix_s": 256.09,
+      "stage4_ac_and_h4_audit_s": 334.44,
+      "mode_a_n1_package_s": 13.42,
+      "total_pipeline_s": 675.62
+    }
+  },
+  "config_summary": {
+    "simbench_code": "1-EHV-mixed--0-sw",
+    "split_lat_deg": 51.0,
+    "costs": {
+      "marginal_eur_mwh": {
+        "wind": 0.0,
+        "solar": 0.0,
+        "hydro": 0.0,
+        "nuclear": 12.0,
+        "lignite": 38.0,
+        "hard_coal": 62.0,
+        "gas": 88.0,
+        "oil": 145.0,
+        "other": 95.0,
+        "slack": 300.0
+      },
+      "redispatch_up_eur_mwh": 120.0,
+      "redispatch_down_eur_mwh": 25.0,
+      "wind_curtailment_eur_mwh": 60.0
+    },
+    "pst": {
+      "count": 3,
+      "min_deg": -15.0,
+      "max_deg": 15.0,
+      "names": [
+        "EHV Trafo 93",
+        "EHV Trafo 79",
+        "EHV Trafo 35"
+      ]
+    },
+    "netzbooster": {
+      "p_nom_mw": 250.0,
+      "durations_h": [
+        1.0,
+        2.0
+      ],
+      "rte": 0.85,
+      "c_deg_eur_mwh": 2.0
+    },
+    "margins": {
+      "default_s_max_pu": 1.0,
+      "tight_s_max_pu": 0.95,
+      "v_min_pu": 0.95,
+      "v_max_pu": 1.05,
+      "top_n_contingencies": 10
+    }
+  },
+  "grid_stats": {
+    "buses": 571,
+    "lines": 849,
+    "meshed_lines": 759,
+    "radial_lines_excluded": 90,
+    "transformers": 209,
+    "generators": 570,
+    "loads": 390,
+    "pst_names": [
+      "EHV Trafo 93",
+      "EHV Trafo 79",
+      "EHV Trafo 35"
+    ],
+    "total_wind_installed_mw": 9360.42788,
+    "north_wind_share_pct": 97.63819236861639
+  },
+  "kpis": {
+    "stage1_market_cost_eur": 179337864.9122308,
+    "stage1_mean_mcp_tier_eur_mwh": 57.57142857142857,
+    "stage1_power_balance_max_err_mw": 4.729372449219227e-10,
+    "stage2_overloaded_hours": 168,
+    "stage2_max_ac_loading_pct": 361.0464352069273,
+    "stage2_peak_hour_n0_ac_loading_pct": 354.5607339795516,
+    "stage2_peak_hour_n1_worst_ac_loading_pct": 809.9913795625791,
+    "stage2_overloaded_mvah": 2014258.7829185817,
+    "scenario_a_cost_eur": 123242304.37493035,
+    "scenario_a_up_mwh": 832447.1062728239,
+    "scenario_a_down_mwh": 759947.8501193632,
+    "scenario_a_wind_curtailment_mwh": 72499.25615345685,
+    "scenario_a_ac_convergence_pct": 100.0,
+    "scenario_a_ac_overloaded_line_hours": 1690,
+    "scenario_b_cost_eur": 120144965.25396115,
+    "scenario_b_up_mwh": 818756.6919449816,
+    "scenario_b_down_mwh": 778035.4084609861,
+    "scenario_b_wind_curtailment_mwh": 40721.283483978244,
+    "scenario_b_savings_vs_a_eur": 3097339.120969206,
+    "scenario_b_savings_vs_a_pct": 2.5132109762784176,
+    "scenario_b_curtailment_avoided_mwh": 31777.972669478608,
+    "scenario_b_curtailment_avoided_pct": 43.83213615628716,
+    "scenario_c_1h_best": {
+      "site_id": "sending_wind",
+      "site_label": "Sending-End Wind Bus (EHV Bus 259)",
+      "buses": "EHV Bus 259",
+      "duration_h": 1.0,
+      "p_nom_mw": 250.0,
+      "e_nom_mwh": 250.0,
+      "cost_eur": 120005248.9533358,
+      "savings_vs_b_eur": 139716.30062533915,
+      "savings_vs_b_pct": 0.11628976739059213,
+      "wind_curtailment_mwh": 39535.20000361037,
+      "curtailment_avoided_mwh": 1186.0834803678736,
+      "efc": 4.551777157463318,
+      "hours_soc_empty": 99,
+      "hours_soc_full": 14,
+      "hours_soc_saturated": 113,
+      "savings_per_mw_eur_week": 558.8652025013566
+    },
+    "scenario_c_2h_best": {
+      "site_id": "dual_end",
+      "site_label": "Dual-End Virtual Line (EHV Bus 259 + EHV Bus 1797)",
+      "buses": "EHV Bus 259 + EHV Bus 1797",
+      "duration_h": 2.0,
+      "p_nom_mw": 250.0,
+      "e_nom_mwh": 500.0,
+      "cost_eur": 119929408.94041866,
+      "savings_vs_b_eur": 215556.31354248524,
+      "savings_vs_b_pct": 0.17941352189569043,
+      "wind_curtailment_mwh": 39858.177748376875,
+      "curtailment_avoided_mwh": 863.1057356013698,
+      "efc": 4.578431115501411,
+      "hours_soc_empty": 86,
+      "hours_soc_full": 84,
+      "hours_soc_saturated": 137,
+      "savings_per_mw_eur_week": 862.225254169941
+    },
+    "scenario_c_winner": {
+      "site_id": "dual_end",
+      "site_label": "Dual-End Virtual Line (EHV Bus 259 + EHV Bus 1797)",
+      "buses": "EHV Bus 259 + EHV Bus 1797",
+      "duration_h": 2.0,
+      "p_nom_mw": 250.0,
+      "e_nom_mwh": 500.0,
+      "cost_eur": 119929408.94041866,
+      "savings_vs_b_eur": 215556.31354248524,
+      "savings_vs_b_pct": 0.17941352189569043,
+      "wind_curtailment_mwh": 39858.177748376875,
+      "curtailment_avoided_mwh": 863.1057356013698,
+      "efc": 4.578431115501411,
+      "hours_soc_empty": 86,
+      "hours_soc_full": 84,
+      "hours_soc_saturated": 137,
+      "savings_per_mw_eur_week": 862.225254169941
+    },
+    "scenario_c_non_critical_1h_savings_eur": 0.0,
+    "scenario_c_non_critical_2h_savings_eur": 0.0
+  },
+  "core_scenarios_168h": [
+    {
+      "scenario": "Copper-Plate",
+      "market_cost_eur": 179337864.91223082,
+      "redispatch_cost_eur": 0.0,
+      "up_redispatch_cost_eur": 0.0,
+      "down_redispatch_cost_eur": 0.0,
+      "curtailment_cost_eur": 0.0,
+      "bess_degradation_cost_eur": 0.0,
+      "bess_loss_cost_eur": 0.0,
+      "thermal_up_mwh": 0.0,
+      "thermal_down_mwh": 0.0,
+      "wind_curtailment_mwh": 7.457856554538012e-11,
+      "peak_dc_loading_pct": 356.8590179568601,
+      "peak_ac_loading_pct": 361.0464352069273
+    },
+    {
+      "scenario": "Redispatch 2.0",
+      "market_cost_eur": 179337864.91223082,
+      "redispatch_cost_eur": 123242304.37493035,
+      "up_redispatch_cost_eur": 99893652.75273886,
+      "down_redispatch_cost_eur": 18998696.252984077,
+      "curtailment_cost_eur": 4349955.369207411,
+      "bess_degradation_cost_eur": 0.0,
+      "bess_loss_cost_eur": 0.0,
+      "thermal_up_mwh": 832447.1062728239,
+      "thermal_down_mwh": 759947.850119363,
+      "wind_curtailment_mwh": 72499.25615345685,
+      "peak_dc_loading_pct": 100.0,
+      "peak_ac_loading_pct": 129.61555055881905
+    },
+    {
+      "scenario": "+PST",
+      "market_cost_eur": 179337864.91223082,
+      "redispatch_cost_eur": 120144965.25396115,
+      "up_redispatch_cost_eur": 98250803.0333978,
+      "down_redispatch_cost_eur": 19450885.21152465,
+      "curtailment_cost_eur": 2443277.009038695,
+      "bess_degradation_cost_eur": 0.0,
+      "bess_loss_cost_eur": 0.0,
+      "thermal_up_mwh": 818756.6919449816,
+      "thermal_down_mwh": 778035.408460986,
+      "wind_curtailment_mwh": 40721.28348397825,
+      "peak_dc_loading_pct": 100.0,
+      "peak_ac_loading_pct": 130.19894793776422
+    },
+    {
+      "scenario": "+Netzbooster (1h)",
+      "market_cost_eur": 179337864.91223082,
+      "redispatch_cost_eur": 120005248.9533358,
+      "up_redispatch_cost_eur": 98162234.71084784,
+      "down_redispatch_cost_eur": 19457065.222214937,
+      "curtailment_cost_eur": 2372112.0002166224,
+      "bess_degradation_cost_eur": 2275.888578731659,
+      "bess_loss_cost_eur": 11561.131477674682,
+      "thermal_up_mwh": 818018.6225903985,
+      "thermal_down_mwh": 778282.6088885975,
+      "wind_curtailment_mwh": 39535.20000361037,
+      "peak_dc_loading_pct": 100.0,
+      "peak_ac_loading_pct": 130.19894793779315
+    },
+    {
+      "scenario": "+Netzbooster (2h)",
+      "market_cost_eur": 179337864.91223082,
+      "redispatch_cost_eur": 119929408.94041865,
+      "up_redispatch_cost_eur": 98082733.330697,
+      "down_redispatch_cost_eur": 19427348.853120994,
+      "curtailment_cost_eur": 2391490.6649026126,
+      "bess_degradation_cost_eur": 4578.431115501412,
+      "bess_loss_cost_eur": 23257.660582527165,
+      "thermal_up_mwh": 817356.1110891417,
+      "thermal_down_mwh": 777093.9541248399,
+      "wind_curtailment_mwh": 39858.177748376875,
+      "peak_dc_loading_pct": 100.0,
+      "peak_ac_loading_pct": 130.19894793775637
+    }
+  ],
+  "hypotheses_verdicts": [
+    {
+      "hypothesis_id": "H1",
+      "title": "Copper-Plate Market Illusion Triggers Severe Physical & N-1 Overloads",
+      "verdict": "PASS",
+      "headline_metric": "361.05% peak AC loading (168/168h overloaded)",
+      "secondary_metric": "809.99% worst N-1 AC (EHV Line 825)",
+      "evidence_summary": "With natural 1.0x wind/load profiles, unconstrained single-zone clearing causes 168/168 overloaded hours (2,014,259 MVA*h excess) and up to 809.99% N-1 AC loading under EHV Line 825 outage.",
+      "caveat": "168h SimBench EHV benchmark (hours 2855..3022), not confidential TSO SCADA topology."
+    },
+    {
+      "hypothesis_id": "H2",
+      "title": "PST Topological Flow Control Cuts Redispatch 2.0 Cost & Wind Curtailment",
+      "verdict": "PASS",
+      "headline_metric": "-EUR 3,097,339 (-2.51% cost vs Scenario A)",
+      "secondary_metric": "-31,778.0 MWh (-43.83% wind curtailment)",
+      "evidence_summary": "Optimizing 3 corridor PSTs (+/-15 deg) reduces 168h Redispatch 2.0 cost from EUR 123,242,304 to EUR 120,144,965 and cuts wind curtailment from 72,499.3 MWh to 40,721.3 MWh.",
+      "caveat": "Assumes continuous +/-15 deg PST phase shift without discrete tap step losses."
+    },
+    {
+      "hypothesis_id": "H3",
+      "title": "Netzbooster Siting Spread & Multi-Day 1h/2h SOC Saturation Attenuation",
+      "verdict": "PASS",
+      "headline_metric": "EUR 862/MW*wk (dual_end 2h) vs EUR 0 control",
+      "secondary_metric": "113/168h saturated (1h best) vs 137/168h (2h winner)",
+      "evidence_summary": "Corridor siting drives stark spread (EUR 0/MW*wk non-critical vs EUR 559 1h sending and EUR 862 2h dual_end), while multi-day wind congestion saturates 1h/2h SOC and caps total savings at 0.18% of Scenario B.",
+      "caveat": "Modeled as regulated transmission buffer with wholesale grid-loss settlement (no commercial arbitrage)."
+    },
+    {
+      "hypothesis_id": "H4",
+      "title": "DC-SCLOPF vs Full AC Power Flow Residual Excursions & 95% Margin Tightening",
+      "verdict": "MIXED",
+      "headline_metric": "1672 -> 1080 AC overloaded line-hours (s_max_pu 1.00 -> 0.95)",
+      "secondary_metric": "Peak AC 130.20% -> 123.13% (V=[0.9831, 1.1340] p.u.)",
+      "evidence_summary": "Although DC-SCLOPF respects 100.00% N-1 limits, full 168h AC PF exhibits 1672 overloaded line-hours (max 130.20%) and >1.05 p.u. voltages. Tightening s_max_pu to 0.95 cuts AC overloads by 35.4% (+EUR 10,231,579), but reactive Q flows prevent complete elimination via a uniform DC margin alone.",
+      "caveat": "Native SimBench PV setpoints (1.068-1.092 p.u.) and single-slack active loss pickup drive residual Q/V excursions."
+    }
+  ],
+  "top5_n1_contingencies": [
+    {
+      "rank": 1,
+      "outage_line": "EHV Line 825",
+      "bus0": "EHV Bus 1968",
+      "bus1": "EHV Bus 1559",
+      "corridor_type": "North",
+      "s_nom_mva": 990.7330619293978,
+      "base_dc_loading_pct": 350.2128088296533,
+      "base_ac_loading_pct": 354.5607339795516,
+      "n1_dc_max_loading_pct": 825.5282999054119,
+      "n1_ac_max_loading_pct": 809.9913795625791,
+      "n1_dc_overload_count": 30,
+      "n1_dc_excess_mw": 12571.753752660035,
+      "worst_branch": "Line:EHV Line 520",
+      "ac_converged": true,
+      "n1_ac_overload_line_count": 41
+    },
+    {
+      "rank": 2,
+      "outage_line": "EHV Line 520",
+      "bus0": "EHV Bus 1565",
+      "bus1": "EHV Bus 1593",
+      "corridor_type": "North",
+      "s_nom_mva": 495.3665309646989,
+      "base_dc_loading_pct": 125.10268224609635,
+      "base_ac_loading_pct": 121.96462192484402,
+      "n1_dc_max_loading_pct": 412.7641499527017,
+      "n1_ac_max_loading_pct": 414.38526796751194,
+      "n1_dc_overload_count": 17,
+      "n1_dc_excess_mw": 6473.81142998709,
+      "worst_branch": "Line:EHV Line 825",
+      "ac_converged": true,
+      "n1_ac_overload_line_count": 19
+    },
+    {
+      "rank": 3,
+      "outage_line": "EHV Line 824",
+      "bus0": "EHV Bus 1968",
+      "bus1": "EHV Bus 1593",
+      "corridor_type": "North",
+      "s_nom_mva": 990.7330619293978,
+      "base_dc_loading_pct": 52.38925933779143,
+      "base_ac_loading_pct": 51.16268737377062,
+      "n1_dc_max_loading_pct": 372.5472656289822,
+      "n1_ac_max_loading_pct": 375.9493274536963,
+      "n1_dc_overload_count": 18,
+      "n1_dc_excess_mw": 6087.650923917552,
+      "worst_branch": "Line:EHV Line 825",
+      "ac_converged": true,
+      "n1_ac_overload_line_count": 19
+    },
+    {
+      "rank": 4,
+      "outage_line": "EHV Line 654",
+      "bus0": "EHV Bus 1643",
+      "bus1": "EHV Bus 3078",
+      "corridor_type": "North",
+      "s_nom_mva": 247.68326548234944,
+      "base_dc_loading_pct": 118.95856383311114,
+      "base_ac_loading_pct": 100.87268822539937,
+      "n1_dc_max_loading_pct": 354.83993070549593,
+      "n1_ac_max_loading_pct": 358.3125864522465,
+      "n1_dc_overload_count": 18,
+      "n1_dc_excess_mw": 5981.537488885251,
+      "worst_branch": "Line:EHV Line 825",
+      "ac_converged": true,
+      "n1_ac_overload_line_count": 20
+    },
+    {
+      "rank": 5,
+      "outage_line": "EHV Line 627",
+      "bus0": "EHV Bus 1547",
+      "bus1": "EHV Bus 3078",
+      "corridor_type": "North",
+      "s_nom_mva": 247.68326548234944,
+      "base_dc_loading_pct": 108.2727475314095,
+      "base_ac_loading_pct": 93.63995739243866,
+      "n1_dc_max_loading_pct": 354.4242853515369,
+      "n1_ac_max_loading_pct": 357.8919503575091,
+      "n1_dc_overload_count": 18,
+      "n1_dc_excess_mw": 5979.684710531432,
+      "worst_branch": "Line:EHV Line 825",
+      "ac_converged": true,
+      "n1_ac_overload_line_count": 20
+    }
+  ],
+  "siting_comparison": [
+    {
+      "site_id": "sending_wind",
+      "site_label": "Sending-End Wind Bus (EHV Bus 259)",
+      "buses": "EHV Bus 259",
+      "duration_h": 1.0,
+      "p_nom_mw": 250.0,
+      "e_nom_mwh": 250.0,
+      "total_redispatch_cost_eur": 120005248.9533358,
+      "savings_vs_b_eur": 139716.30062533915,
+      "savings_vs_b_pct": 0.11628976739059213,
+      "savings_per_mw_eur_week": 558.8652025013566,
+      "wind_curtailment_mwh": 39535.20000361037,
+      "wind_curtailment_avoided_mwh": 1186.0834803678736,
+      "efc": 4.551777157463318,
+      "hours_soc_empty": 99,
+      "hours_soc_full": 14,
+      "hours_soc_saturated": 113,
+      "saturation_share_pct": 67.26190476190477,
+      "simultaneous_hours": 0,
+      "is_best_for_duration": true,
+      "is_overall_winner": false
+    },
+    {
+      "site_id": "receiving_load",
+      "site_label": "Receiving-End Load Bus (EHV Bus 1797)",
+      "buses": "EHV Bus 1797",
+      "duration_h": 1.0,
+      "p_nom_mw": 250.0,
+      "e_nom_mwh": 250.0,
+      "total_redispatch_cost_eur": 120065659.03701182,
+      "savings_vs_b_eur": 79306.21694932878,
+      "savings_vs_b_pct": 0.06600877263703239,
+      "savings_per_mw_eur_week": 317.22486779731514,
+      "wind_curtailment_mwh": 41003.2430967666,
+      "wind_curtailment_avoided_mwh": -281.959612788356,
+      "efc": 4.810698285055411,
+      "hours_soc_empty": 27,
+      "hours_soc_full": 57,
+      "hours_soc_saturated": 84,
+      "saturation_share_pct": 50.0,
+      "simultaneous_hours": 0,
+      "is_best_for_duration": false,
+      "is_overall_winner": false
+    },
+    {
+      "site_id": "dual_end",
+      "site_label": "Dual-End Virtual Line (EHV Bus 259 + EHV Bus 1797)",
+      "buses": "EHV Bus 259 + EHV Bus 1797",
+      "duration_h": 1.0,
+      "p_nom_mw": 250.0,
+      "e_nom_mwh": 250.0,
+      "total_redispatch_cost_eur": 120018460.99145205,
+      "savings_vs_b_eur": 126504.26250909269,
+      "savings_vs_b_pct": 0.10529302017915551,
+      "savings_per_mw_eur_week": 506.01705003637073,
+      "wind_curtailment_mwh": 40207.11896537068,
+      "wind_curtailment_avoided_mwh": 514.1645186075621,
+      "efc": 5.706163441619515,
+      "hours_soc_empty": 119,
+      "hours_soc_full": 94,
+      "hours_soc_saturated": 147,
+      "saturation_share_pct": 87.5,
+      "simultaneous_hours": 0,
+      "is_best_for_duration": false,
+      "is_overall_winner": false
+    },
+    {
+      "site_id": "non_critical",
+      "site_label": "Non-Critical Control Bus (EHV Bus 1913)",
+      "buses": "EHV Bus 1913",
+      "duration_h": 1.0,
+      "p_nom_mw": 250.0,
+      "e_nom_mwh": 250.0,
+      "total_redispatch_cost_eur": 120144965.25396115,
+      "savings_vs_b_eur": 0.0,
+      "savings_vs_b_pct": 0.0,
+      "savings_per_mw_eur_week": 0.0,
+      "wind_curtailment_mwh": 40721.283483978244,
+      "wind_curtailment_avoided_mwh": 0.0,
+      "efc": 0.0,
+      "hours_soc_empty": 168,
+      "hours_soc_full": 0,
+      "hours_soc_saturated": 168,
+      "saturation_share_pct": 100.0,
+      "simultaneous_hours": 0,
+      "is_best_for_duration": false,
+      "is_overall_winner": false
+    },
+    {
+      "site_id": "sending_wind",
+      "site_label": "Sending-End Wind Bus (EHV Bus 259)",
+      "buses": "EHV Bus 259",
+      "duration_h": 2.0,
+      "p_nom_mw": 250.0,
+      "e_nom_mwh": 500.0,
+      "total_redispatch_cost_eur": 119951520.39490983,
+      "savings_vs_b_eur": 193444.85905131698,
+      "savings_vs_b_pct": 0.1610095426324485,
+      "savings_per_mw_eur_week": 773.7794362052679,
+      "wind_curtailment_mwh": 38969.68124086295,
+      "wind_curtailment_avoided_mwh": 1751.602243115296,
+      "efc": 3.1962291603738793,
+      "hours_soc_empty": 68,
+      "hours_soc_full": 10,
+      "hours_soc_saturated": 78,
+      "saturation_share_pct": 46.42857142857143,
+      "simultaneous_hours": 0,
+      "is_best_for_duration": false,
+      "is_overall_winner": false
+    },
+    {
+      "site_id": "receiving_load",
+      "site_label": "Receiving-End Load Bus (EHV Bus 1797)",
+      "buses": "EHV Bus 1797",
+      "duration_h": 2.0,
+      "p_nom_mw": 250.0,
+      "e_nom_mwh": 500.0,
+      "total_redispatch_cost_eur": 120001922.0577363,
+      "savings_vs_b_eur": 143043.1962248385,
+      "savings_vs_b_pct": 0.11905883523498077,
+      "savings_per_mw_eur_week": 572.1727848993539,
+      "wind_curtailment_mwh": 40992.50737403704,
+      "wind_curtailment_avoided_mwh": -271.22389005879813,
+      "efc": 3.7542047932295732,
+      "hours_soc_empty": 24,
+      "hours_soc_full": 32,
+      "hours_soc_saturated": 56,
+      "saturation_share_pct": 33.33333333333333,
+      "simultaneous_hours": 0,
+      "is_best_for_duration": false,
+      "is_overall_winner": false
+    },
+    {
+      "site_id": "dual_end",
+      "site_label": "Dual-End Virtual Line (EHV Bus 259 + EHV Bus 1797)",
+      "buses": "EHV Bus 259 + EHV Bus 1797",
+      "duration_h": 2.0,
+      "p_nom_mw": 250.0,
+      "e_nom_mwh": 500.0,
+      "total_redispatch_cost_eur": 119929408.94041866,
+      "savings_vs_b_eur": 215556.31354248524,
+      "savings_vs_b_pct": 0.17941352189569043,
+      "savings_per_mw_eur_week": 862.225254169941,
+      "wind_curtailment_mwh": 39858.177748376875,
+      "wind_curtailment_avoided_mwh": 863.1057356013698,
+      "efc": 4.578431115501411,
+      "hours_soc_empty": 86,
+      "hours_soc_full": 84,
+      "hours_soc_saturated": 137,
+      "saturation_share_pct": 81.54761904761905,
+      "simultaneous_hours": 0,
+      "is_best_for_duration": true,
+      "is_overall_winner": true
+    },
+    {
+      "site_id": "non_critical",
+      "site_label": "Non-Critical Control Bus (EHV Bus 1913)",
+      "buses": "EHV Bus 1913",
+      "duration_h": 2.0,
+      "p_nom_mw": 250.0,
+      "e_nom_mwh": 500.0,
+      "total_redispatch_cost_eur": 120144965.25396115,
+      "savings_vs_b_eur": 0.0,
+      "savings_vs_b_pct": 0.0,
+      "savings_per_mw_eur_week": 0.0,
+      "wind_curtailment_mwh": 40721.283483978244,
+      "wind_curtailment_avoided_mwh": 0.0,
+      "efc": 0.0,
+      "hours_soc_empty": 168,
+      "hours_soc_full": 0,
+      "hours_soc_saturated": 168,
+      "saturation_share_pct": 100.0,
+      "simultaneous_hours": 0,
+      "is_best_for_duration": false,
+      "is_overall_winner": false
+    }
+  ],
+  "h4_audit": {
+    "pst_100": {
+      "scenario_id": "Scenario_B",
+      "s_max_pu": 1.0,
+      "total_redispatch_cost_eur": 120144965.25396115,
+      "wind_curtailment_mwh": 40721.283483978244,
+      "ac_convergence_rate_pct": 100.0,
+      "pp_all_converged": true,
+      "pp_max_vm_diff_pu": 8.37108160567368e-14,
+      "pp_max_line_p0_diff_mw": 1.501692992178505e-09,
+      "max_dc_line_loading_pct": 100.0,
+      "max_ac_line_loading_pct": 130.19894793776422,
+      "max_ac_trafo_loading_pct": 122.53636191330169,
+      "max_ac_loading_pct": 130.19894793776422,
+      "ac_overloaded_line_instances": 1664,
+      "ac_overloaded_trafo_instances": 699,
+      "ac_overloaded_lines_unique": 23,
+      "mean_ac_minus_dc_pct": 2.6166009135205197,
+      "max_ac_minus_dc_pct": 67.994695706302,
+      "v_min_pu": 0.9830065451789158,
+      "v_max_pu": 1.1340811163569033,
+      "voltage_out_of_095_105_count": 95261,
+      "voltage_below_095_count": 0,
+      "voltage_above_105_count": 95261
+    },
+    "pst_095": {
+      "scenario_id": "Scenario_B_095",
+      "s_max_pu": 0.95,
+      "total_redispatch_cost_eur": 130304437.53881189,
+      "wind_curtailment_mwh": 61701.220877732696,
+      "ac_convergence_rate_pct": 100.0,
+      "pp_all_converged": true,
+      "pp_max_vm_diff_pu": 7.971401316808624e-14,
+      "pp_max_line_p0_diff_mw": 2.1245796233415604e-09,
+      "max_dc_line_loading_pct": 95.0,
+      "max_ac_line_loading_pct": 123.12570634322259,
+      "max_ac_trafo_loading_pct": 119.42212962789189,
+      "max_ac_loading_pct": 123.12570634322259,
+      "ac_overloaded_line_instances": 1067,
+      "ac_overloaded_trafo_instances": 96,
+      "ac_overloaded_lines_unique": 17,
+      "mean_ac_minus_dc_pct": 2.5271249257806483,
+      "max_ac_minus_dc_pct": 61.71118549348931,
+      "v_min_pu": 0.9831000484591734,
+      "v_max_pu": 1.134023088613066,
+      "voltage_out_of_095_105_count": 95284,
+      "voltage_below_095_count": 0,
+      "voltage_above_105_count": 95284
+    },
+    "netzbooster_100": {
+      "scenario_id": "Scenario_C_dual_end_2h",
+      "s_max_pu": 1.0,
+      "total_redispatch_cost_eur": 119929408.94041866,
+      "wind_curtailment_mwh": 39858.177748376875,
+      "ac_convergence_rate_pct": 100.0,
+      "pp_all_converged": true,
+      "pp_max_vm_diff_pu": 8.282263763703668e-14,
+      "pp_max_line_p0_diff_mw": 2.0956605339961243e-09,
+      "max_dc_line_loading_pct": 100.0,
+      "max_ac_line_loading_pct": 130.19894793775637,
+      "max_ac_trafo_loading_pct": 118.39202076621417,
+      "max_ac_loading_pct": 130.19894793775637,
+      "ac_overloaded_line_instances": 1672,
+      "ac_overloaded_trafo_instances": 705,
+      "ac_overloaded_lines_unique": 23,
+      "mean_ac_minus_dc_pct": 2.6217066641134807,
+      "max_ac_minus_dc_pct": 67.99469570628051,
+      "v_min_pu": 0.9830065451788221,
+      "v_max_pu": 1.1341275900522136,
+      "voltage_out_of_095_105_count": 95261,
+      "voltage_below_095_count": 0,
+      "voltage_above_105_count": 95261
+    },
+    "netzbooster_095": {
+      "scenario_id": "Scenario_C_Winner_095",
+      "s_max_pu": 0.95,
+      "total_redispatch_cost_eur": 130160988.39243478,
+      "wind_curtailment_mwh": 61493.88332701995,
+      "ac_convergence_rate_pct": 100.0,
+      "pp_all_converged": true,
+      "pp_max_vm_diff_pu": 7.238654120556021e-14,
+      "pp_max_line_p0_diff_mw": 2.2313031422527274e-09,
+      "max_dc_line_loading_pct": 95.0,
+      "max_ac_line_loading_pct": 123.12570634323374,
+      "max_ac_trafo_loading_pct": 113.2947466286363,
+      "max_ac_loading_pct": 123.12570634323374,
+      "ac_overloaded_line_instances": 1080,
+      "ac_overloaded_trafo_instances": 92,
+      "ac_overloaded_lines_unique": 17,
+      "mean_ac_minus_dc_pct": 2.5266823023986955,
+      "max_ac_minus_dc_pct": 61.71118549348931,
+      "v_min_pu": 0.9831000484591979,
+      "v_max_pu": 1.1340193172308601,
+      "voltage_out_of_095_105_count": 95283,
+      "voltage_below_095_count": 0,
+      "voltage_above_105_count": 95283
+    }
+  },
+  "equation_code_anchors": [
+    {
+      "id": "EQ-STAGE1-COPPER-PLATE",
+      "label": "Stage 1 unconstrained copper-plate DC-OPF clearing (s_nom=1e6, deterministic tie-breaker)",
+      "location": "src/de_grid/simulation/copper_plate.py:110-168"
+    },
+    {
+      "id": "EQ-STAGE1-TIEBREAKER",
+      "label": "Deterministic alphabetical tie-breaker (1e-5 EUR/MWh per generator rank)",
+      "location": "src/de_grid/simulation/copper_plate.py:55-73"
+    },
+    {
+      "id": "EQ-STAGE2-APPARENT-LOADING",
+      "label": "Apparent MVA branch loading max(|S0|, |S1|) / (s_nom * s_max_pu) * 100",
+      "location": "src/de_grid/simulation/copper_plate.py:205-219"
+    },
+    {
+      "id": "EQ-STAGE2-N1-SCREENING",
+      "label": "Peak-hour N-1 contingency sweep via PyPSA lpf_contingency() excluding 90 radial bridges",
+      "location": "src/de_grid/simulation/copper_plate.py:354-465"
+    },
+    {
+      "id": "EQ-STAGE3-PST-KVL",
+      "label": "Multi-snapshot PST phase-shift variable (rad) injected into PyPSA cycle KVL constraint (DEV-003)",
+      "location": "src/de_grid/simulation/redispatch_sclopf.py:87-112"
+    },
+    {
+      "id": "EQ-STAGE3-BODF-N1",
+      "label": "Native PyPSA sub_network.calculate_BODF() N-1 thermal security constraints",
+      "location": "src/de_grid/simulation/redispatch_sclopf.py:115-148"
+    },
+    {
+      "id": "EQ-STAGE3-REDISPATCH-BALANCE",
+      "label": "Redispatch 2.0 deviation variables (p_up, p_down, curt_res) coupled to P_market(g, t)",
+      "location": "src/de_grid/simulation/redispatch_sclopf.py:380-421"
+    },
+    {
+      "id": "EQ-STAGE3-NETZBOOSTER-LOSS-OBJ",
+      "label": "Per-hour physical conversion losses (1-eta)*p_store + (1/eta-1)*p_dispatch billed at mean MCP (DEV-007)",
+      "location": "src/de_grid/simulation/redispatch_sclopf.py:502-517"
+    },
+    {
+      "id": "EQ-STAGE3-AUTO-COMPLEMENTARITY",
+      "label": "Automatic LP-first solve with MILP binary charge/discharge exclusivity fallback",
+      "location": "src/de_grid/simulation/redispatch_sclopf.py:249-291"
+    },
+    {
+      "id": "EQ-STAGE3-SITING-SELECTOR",
+      "label": "Programmatic 4-variant Netzbooster siting selector (sending, receiving, dual_end, non_critical)",
+      "location": "src/de_grid/simulation/redispatch_sclopf.py:649-786"
+    },
+    {
+      "id": "EQ-STAGE4-AC-PF-AUDIT",
+      "label": "Per-snapshot LPF-seeded AC Newton-Raphson PF with PST angles & pandapower cross-check",
+      "location": "src/de_grid/simulation/ac_audit.py:162-391"
+    },
+    {
+      "id": "EQ-STAGE4-H4-MARGIN",
+      "label": "H4 margin tightening audit comparing s_max_pu=1.00 vs s_max_pu=0.95",
+      "location": "src/de_grid/simulation/ac_audit.py:394-454"
+    },
+    {
+      "id": "DATA-RADIAL-POCKET-FILTER",
+      "label": "168h rolling feasibility filter against radial dead-end pocket EHV Line 170 at s_max_pu=0.95",
+      "location": "src/de_grid/data/stress_week.py:40-147"
+    },
+    {
+      "id": "GRID-DEV002-BRANCH-FIX",
+      "label": "DEV-002 line sqrt(3)*parallel s_nom, transformer impedance/tap fixes, and PV setpoint restoration",
+      "location": "src/de_grid/network/builder.py:106-163"
+    },
+    {
+      "id": "GRID-PP-SINGLE-SLACK",
+      "label": "Deterministic pandapower single-slack alignment converting Ext_grid 2..7 to PV gen units",
+      "location": "src/de_grid/network/builder.py:468-507"
+    }
+  ],
+  "adrs": [
+    {
+      "id": "DEV-001",
+      "summary": "SimBench 1-EHV-mixed--0-sw switch amalgamation (3,085 -> 571 buses) and single-slack alignment with pandapower."
+    },
+    {
+      "id": "DEV-002",
+      "summary": "PyPSA 1.2.4 import fixes: line sqrt(3)*parallel s_nom, custom-typed transformer parameters/taps, PV setpoint restoration, LPF-seeded v_mag_pu=1.092 p.u., and p_set=NaN before optimize()."
+    },
+    {
+      "id": "DEV-003",
+      "summary": "Continuous PST phase_shift (rad) extension injected into PyPSA cycle Kirchhoff-Voltage-Law constraint via cycle_matrix(apply_weights=False) with rad->deg writeback."
+    },
+    {
+      "id": "DEV-004",
+      "summary": "WGS84 GeoJSON parsing from net.bus['geo'], 51.0 deg N regional split (97.6% wind North), 3 corridor PST selection (EHV Trafo 93/79/35), and deterministic pandapower<->PyPSA mapping."
+    },
+    {
+      "id": "DEV-005",
+      "summary": "168h stress week (2855..3022) selected for radial pocket feasibility (EHV Line 170) under s_max_pu=0.95 with natural 1.0x wind/load scaling."
+    },
+    {
+      "id": "DEV-006",
+      "summary": "Deterministic 1e-5 EUR/MWh alphabetical Stage 1 LP tie-breaker and Top-10 meshed N-1 screening (90 radial bridges excluded)."
+    },
+    {
+      "id": "DEV-007",
+      "summary": "Native linopy Redispatch 2.0 formulation and wholesale MCP grid-loss settlement (57.57 EUR/MWh) on per-hour physical BESS conversion losses to prevent resistive-heating artifacts (0/168 simultaneous hours)."
+    },
+    {
+      "id": "DEV-008",
+      "summary": "Full 168h per-snapshot PST AC PF verification (100% convergence, pandapower max |dV| <= 8.37e-14 p.u.) and H4 s_max_pu 1.00->0.95 audit (1,672->1,080 line-hours, 705->92 trafo-hours, +EUR 10.23M)."
+    },
+    {
+      "id": "DEV-009",
+      "summary": "Strict web-only requirements.txt (5 packages) vs offline requirements-pipeline.txt (13 packages), verified via AST guard and isolated /tmp venv."
+    }
+  ],
+  "known_limits": [
+    "Horizon: 168 contiguous high-wind hours (SimBench week 2855..3022) vs 8,760h annual national Germany.",
+    "Grid model: Open Fraunhofer IEE SimBench 1-EHV-mixed--0-sw (571 buses) vs confidential 4-TSO SCADA topology.",
+    "Cost schedule: Stylized transparent EUR/MWh marginal & redispatch tariffs (config.yaml) vs plant-specific statutory settlements.",
+    "Physics: Preventive DC-SCLOPF (Top-10 meshed N-1 outages) verified via full AC Newton-Raphson PF, not full non-linear AC-MINLP.",
+    "Market boundary: Single-zone DE-LU copper-plate model without cross-border flow-based market coupling.",
+    "SimBench native generator PV voltage setpoints (1.068-1.092 p.u.) cause 95,261-95,284 bus-hours > 1.05 p.u. (0 below 0.95 p.u.).",
+    "Single-slack active transmission loss pickup concentrates residual AC loading on slack-adjacent EHV Line 410 (peak 130.20% at 1.00, 123.13% at 0.95).",
+    "Continuous +/-15 deg PST shift omits discrete tap-step losses."
+  ],
+  "benchmark_context": {
+    "annual_national_scale": {
+      "year_2022_cost_eur_bn_approx": 4.2,
+      "year_2023_volume_twh_approx": 34.0,
+      "year_2023_res_curtailment_twh_approx": 19.0,
+      "year_2023_thermal_redispatch_twh_approx": 14.5,
+      "year_2023_cost_eur_bn_approx": 3.1,
+      "year_2024_cost_eur_bn_approx": 2.95,
+      "notes": "Rounded public national totals across all German TSOs and DSOs (100+ kW scope under Redispatch 2.0). Reported figures vary slightly across reporting cutoffs (e.g., ~3.1 to ~3.3 bn EUR in 2023 depending on transitional settlement scope).\n"
+    },
+    "reference_pilot": {
+      "name": "TransnetBW Netzbooster Kupferzell",
+      "location": "Kupferzell, Baden-W\u00fcrttemberg (Germany)",
+      "tso": "TransnetBW",
+      "rated_power_mw": 250.0,
+      "energy_capacity_mwh": 250.0,
+      "duration_h": 1.0,
+      "role": "Rapid post-contingency absorption/injection enabling higher utilization of existing North-South transmission corridors and lower preventive thermal redispatch.\n",
+      "public_milestones": [
+        "2019: Concept anchored in German Network Development Plan (Netzentwicklungsplan)",
+        "2024-06: Construction groundbreaking in Kupferzell (supplier: Fluence)"
+      ]
+    },
+    "sources": [
+      {
+        "name": "Bundesnetzagentur / SMARD.de",
+        "url": "https://www.smard.de/",
+        "scope": "German electricity market & grid congestion management (Netzengpassmanagement) statistics"
+      },
+      {
+        "name": "Netztransparenz.de",
+        "url": "https://www.netztransparenz.de/",
+        "scope": "German TSO Redispatch 2.0 transparency & settlement reporting"
+      },
+      {
+        "name": "Energy-Charts (Fraunhofer ISE)",
+        "url": "https://energy-charts.info/",
+        "scope": "Public German generation, wind curtailment, and wholesale price context"
+      }
+    ]
+  },
+  "artifact_sizes_bytes": {
+    "dc_vs_ac_audit.parquet": 1892024,
+    "dc_vs_ac_buses.parquet": 65370,
+    "hypotheses_verdicts.parquet": 7924,
+    "kpis_summary.json": 14638,
+    "mode_a_peak_n1_buses.parquet": 172910,
+    "mode_a_peak_n1_lines.parquet": 1007375,
+    "mode_a_summary.parquet": 10638,
+    "mode_b_hourly_dispatch.parquet": 70530,
+    "siting_comparison.parquet": 19685,
+    "stress_week_inputs.parquet": 36646,
+    "topology_buses.parquet": 27710,
+    "topology_lines.parquet": 67097,
+    "total_bytes": 3392547,
+    "total_mb": 3.2354
+  }
+}

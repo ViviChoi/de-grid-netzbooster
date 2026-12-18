@@ -1,0 +1,13 @@
+highspy==1.16.1
+linopy==0.10.1
+numpy==2.4.6
+pandapower==3.5.6
+pandas==2.3.3
+plotly==7.2.0
+pyarrow==26.0.1
+pypsa==1.2.4
+pytest==9.2.0
+pyyaml==6.0.5
+scipy==1.17.1
+simbench==1.6.3
+streamlit==1.68.0

@@ -1,0 +1,74 @@
+# Publicly verifiable German Redispatch 2.0 & Netzbooster macro context.
+# Strictly order-of-magnitude public reporting for contextualizing stylized 168h
+# SimBench EHV results — zero confidential TSO data and zero fabricated precision.
+
+metadata:
+  benchmark_name: "Stylized Open German EHV Benchmark (SimBench 1-EHV-mixed--0-sw)"
+  honesty_notice: >
+    Stylized Open German EHV Benchmark (SimBench 1-EHV-mixed) · PyPSA SCLOPF + AC
+    Power Flow Verified — NOT confidential TSO SCADA topology.
+  scale_caveat: >
+    This repository models 168 contiguous high-wind hours on an open 571-bus 380/220 kV
+    benchmark grid. Do NOT extrapolate 168-hour simulation totals directly to national
+    annual German Redispatch 2.0 figures.
+
+german_redispatch_context:
+  regulatory_framework: "EnWG §§ 13, 13a & NABEG 2.0 (Redispatch 2.0, active since Oct 2021)"
+  structural_driver: >
+    High onshore/offshore wind concentration in Northern Germany versus major industrial
+    and urban load centers in Southern and Western Germany, combined with delayed
+    North-South corridor expansion.
+  annual_national_scale:
+    # Public Bundesnetzagentur / SMARD / Deutscher Bundestag order-of-magnitude reports
+    year_2022_cost_eur_bn_approx: 4.2
+    year_2023_volume_twh_approx: 34.0
+    year_2023_res_curtailment_twh_approx: 19.0
+    year_2023_thermal_redispatch_twh_approx: 14.5
+    year_2023_cost_eur_bn_approx: 3.1
+    year_2024_cost_eur_bn_approx: 2.95
+    notes: >
+      Rounded public national totals across all German TSOs and DSOs (100+ kW scope under
+      Redispatch 2.0). Reported figures vary slightly across reporting cutoffs (e.g., ~3.1 to
+      ~3.3 bn EUR in 2023 depending on transitional settlement scope).
+  sources:
+    - name: "Bundesnetzagentur / SMARD.de"
+      url: "https://www.smard.de/"
+      scope: "German electricity market & grid congestion management (Netzengpassmanagement) statistics"
+    - name: "Netztransparenz.de"
+      url: "https://www.netztransparenz.de/"
+      scope: "German TSO Redispatch 2.0 transparency & settlement reporting"
+    - name: "Energy-Charts (Fraunhofer ISE)"
+      url: "https://energy-charts.info/"
+      scope: "Public German generation, wind curtailment, and wholesale price context"
+
+netzbooster_context:
+  regulatory_classification: "Storage-as-Transmission Asset (SATA / Netzbetriebsmittel)"
+  commercial_arbitrage_allowed: false
+  regulatory_note: >
+    Under German energy regulation (EnWG / NEP), TSO-operated Netzbooster facilities act
+    strictly as regulated grid-stabilizing infrastructure (preventive/curative congestion
+    and N-1 contingency relief) and are barred from commercial energy-market arbitrage.
+  reference_pilot:
+    name: "TransnetBW Netzbooster Kupferzell"
+    location: "Kupferzell, Baden-Württemberg (Germany)"
+    tso: "TransnetBW"
+    rated_power_mw: 250.0
+    energy_capacity_mwh: 250.0
+    duration_h: 1.0
+    role: >
+      Rapid post-contingency absorption/injection enabling higher utilization of existing
+      North-South transmission corridors and lower preventive thermal redispatch.
+    public_milestones:
+      - "2019: Concept anchored in German Network Development Plan (Netzentwicklungsplan)"
+      - "2024-06: Construction groundbreaking in Kupferzell (supplier: Fluence)"
+  broader_tso_context: >
+    Additional grid-booster concepts have been evaluated in German Network Development
+    Plans across TSOs (including TenneT and 50Hertz/Amprion) as bridging infrastructure
+    alongside HVDC/AC line reinforcement.
+
+benchmark_scale_caveats:
+  - "Horizon: 168 contiguous high-wind hours (SimBench week 2855..3022) vs 8,760h annual national Germany."
+  - "Grid model: Open Fraunhofer IEE SimBench 1-EHV-mixed--0-sw (571 buses) vs confidential 4-TSO SCADA topology."
+  - "Cost schedule: Stylized transparent EUR/MWh marginal & redispatch tariffs (config.yaml) vs plant-specific statutory settlements."
+  - "Physics: Preventive DC-SCLOPF (Top-10 meshed N-1 outages) verified via full AC Newton-Raphson PF, not full non-linear AC-MINLP."
+  - "Market boundary: Single-zone DE-LU copper-plate model without cross-border flow-based market coupling."
