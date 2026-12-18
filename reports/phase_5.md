@@ -26,8 +26,8 @@
   - `/` root HTML HTTP `200`: **`0.360 s`** (strictly `< 5.0 s` requirement)
   - Clean shutdown verified (`No stray streamlit processes`).
 - **Automated Test Suites**:
-  - `.venv/bin/pytest -v tests/test_app_imports.py`: **`10 passed in 1.90 s`**
-  - Full repository `.venv/bin/pytest -v`: **`34 passed in 258.92 s (4m 18s)`**
+  - `.venv/bin/pytest -v tests/test_app_imports.py`: **`12 passed in 2.19 s`** (includes Round 1 review regression assertions for `delta_color="inverse"`, dynamic Page 4 scatter highlight switching, exact sampling caption, Page 5 DC/AC overload count columns, and `Home.py` `verdict` HTML escaping).
+  - Pre-fix baseline full repository `.venv/bin/pytest -v`: **`34 passed in 258.92 s (4m 18s)`** (pipeline/solver tests unaffected by Round 1 UI-only edits; `tests/test_app_imports.py` re-verified after all UI edits).
 
 ---
 
@@ -43,11 +43,13 @@ Verified at `1440×1100` viewport in Google Chrome (`browse` MCP) and via Stream
 | **4 · `3_Siting_and_AC_Audit.py`** | `0` | `0` | `4` | 4-site savings (`€862/MW·wk` winner vs `€0` control), full-population `168h × 849` H4 metrics from `kpis_summary.json["h4_audit"]` (`1,672 → 1,080` line overloads, `705 → 92` trafo overloads, `+€10,231,579`), DC-vs-AC SVG scatter (`1.00` vs `0.95`), and 571-bus voltage boxplots (`[0.9830, 1.1341] p.u.`). |
 | **5 · `4_Operator_Notes.py`** | `0` | `0` | `1` (`980×410`) | Top-5 N-1 post-mortem grouped bars + table (`809.99%` Copper-Plate vs `123.3%–126.9%` mitigated), German Redispatch 2.0 (`~€4.2 bn` 2022, `~34 TWh / ~€3.1 bn` 2023, `~€2.95 bn` 2024) & TransnetBW Kupferzell (`250 MW / 250 MWh`, SATA, no commercial arbitrage), and 5 explicit scale caveats. |
 
-### Visual Layout Fixes Caught & Resolved During Browser Inspection
+### Visual Layout & Review Fixes Caught & Resolved
 1. Increased `.block-container` `padding-top` to `3.3rem` so Streamlit's top toolbar never clips the top honesty banner.
-2. Updated `stMetric` CSS (`font-size: 1.35rem`, `white-space: normal`, `overflow: visible`) and `Home.py` savings `delta_color="inverse"` so zero KPI values/deltas truncate with `...` and cost reductions show green down-arrows.
+2. Updated `stMetric` CSS (`font-size: 1.35rem`, `white-space: normal`, `overflow: visible`) and aligned `delta_color="inverse"` across `Home.py`, `1_N1_Topology_Simulator.py`, `2_168h_Stress_Week.py`, and `3_Siting_and_AC_Audit.py` so overload, curtailment, and cost reductions render green (`MetricColor.GREEN`) and cost increases render red.
 3. Moved the Page 2 map title out of the Plotly canvas into Streamlit markdown above the chart (`margin.t = 110`), moved `"100% Limit"` above bar 1, and shifted `"OUTAGE: EHV Line 825"` `textposition="middle right"` so nothing clips at the western Germany boundary.
-4. Adjusted `apply_plotly_style` top margin (`t = 100`) and Page 3 SOC legend labels (`t = 112`) + Page 4 voltage band annotations (`bottom right` / `top right`) + Page 5 `100% Thermal Rating` legend entry so zero labels collide with data bars or titles.
+4. Wired Page 4's `s_max_pu` radio control to dynamically highlight the selected margin scatter trace (`opacity=0.72, size=5.5`, plotted on top) over the dimmed background margin (`opacity=0.14, size=4.0`), and corrected the scatter caption to describe the exact two-stage filtering (`1-in-5` systematic subsample of `<75%` rows from the pre-filtered audit parquet).
+5. Clarified Page 5's Top-5 contingency table (`DC Overloaded Branches` vs `AC Overloaded Branches`) and caption (`41 AC branches (30 DC)`), and added `html.escape(verdict)` in `Home.py`.
+6. Adjusted `apply_plotly_style` top margin (`t = 100`), Page 3 SOC legend labels (`t = 112`), Page 4 voltage band annotations (`bottom right` / `top right`), and Page 5 `100% Thermal Rating` legend entry so zero labels collide with data bars or titles.
 
 ---
 

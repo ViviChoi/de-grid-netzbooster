@@ -253,7 +253,7 @@ def main() -> None:
             label="AC Overloaded Line-Hours",
             value=f"{m100['ac_overloaded_line_instances']:,} → {m095['ac_overloaded_line_instances']:,}",
             delta=f"{ov_drop_pct:.1f}% ({m100['ac_overloaded_lines_unique']} → {m095['ac_overloaded_lines_unique']} lines)",
-            delta_color="normal",
+            delta_color="inverse",
         )
     with a3:
         tr_drop_pct = (
@@ -265,7 +265,7 @@ def main() -> None:
             label="AC Overloaded Trafo-Hours",
             value=f"{m100['ac_overloaded_trafo_instances']:,} → {m095['ac_overloaded_trafo_instances']:,}",
             delta=f"{tr_drop_pct:.1f}% reduction @ 0.95",
-            delta_color="normal",
+            delta_color="inverse",
         )
     with a4:
         st.metric(
@@ -303,17 +303,38 @@ def main() -> None:
                 hoverinfo="skip",
             )
         )
-        for pts_df, label, color, sym, opacity in [
-            (s100_pts, "s_max_pu = 1.00 (100% DC limit)", utils.OKABE_ITO["vermilion"], "circle", 0.50),
-            (s095_pts, "s_max_pu = 0.95 (95% DC limit)", utils.OKABE_ITO["blue"], "diamond", 0.55),
-        ]:
+        trace_specs = [
+            (
+                1.00,
+                s100_pts,
+                "s_max_pu = 1.00 (100% DC limit)",
+                utils.OKABE_ITO["vermilion"],
+                "circle",
+            ),
+            (
+                0.95,
+                s095_pts,
+                "s_max_pu = 0.95 (95% DC limit)",
+                utils.OKABE_ITO["blue"],
+                "diamond",
+            ),
+        ]
+        # Draw dimmed background margin first, highlighted margin on top
+        trace_specs.sort(key=lambda item: np.isclose(item[0], selected_s_max))
+        for margin_val, pts_df, base_label, color, sym in trace_specs:
+            is_highlighted = np.isclose(margin_val, selected_s_max)
             fig_sc.add_trace(
                 go.Scatter(
                     x=pts_df["dc_loading_pct"],
                     y=pts_df["ac_loading_pct"],
                     mode="markers",
-                    name=label,
-                    marker={"color": color, "size": 5, "opacity": opacity, "symbol": sym},
+                    name=f"{base_label} {'[Highlighted]' if is_highlighted else '[Background]'}",
+                    marker={
+                        "color": color,
+                        "size": 5.5 if is_highlighted else 4.0,
+                        "opacity": 0.72 if is_highlighted else 0.14,
+                        "symbol": sym,
+                    },
                     customdata=pts_df[["line_name", "hour_idx", "corridor_type", "ac_minus_dc_pct"]].to_numpy(),
                     hovertemplate=(
                         "<b>%{customdata[0]}</b> (h%{customdata[1]} · %{customdata[2]})<br>"
@@ -345,8 +366,10 @@ def main() -> None:
         fig_sc.update_yaxes(range=[0, 138])
         st.plotly_chart(fig_sc, width="stretch", theme=None)
         st.caption(
-            "Scatter shows 100% of AC-overloaded, peak-hour, and ≥75% line-hours plus a 20% "
-            "stratified sample of <75% lines for crisp browser rendering."
+            "Scatter renders 100% of AC-overloaded, peak-hour (h96), and ≥75% line-hours, "
+            "plus a 1-in-5 systematic subsample (`.iloc[::5]`) of `<75%` rows from the pre-filtered "
+            "audit parquet (which retains peak hour 96, every 12h full-grid snapshot, and 100% of "
+            "line-hours with `max(DC, AC) >= 50%`)."
         )
 
     with aud_r:

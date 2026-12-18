@@ -88,7 +88,7 @@ def main() -> None:
             label="PST Curtailment Reduction (H2)",
             value=f"-{kpis_doc['kpis']['scenario_b_curtailment_avoided_pct']:.2f}%",
             delta=f"-{kpis_doc['kpis']['scenario_b_curtailment_avoided_mwh']:,.1f} MWh vs Redispatch 2.0",
-            delta_color="normal",
+            delta_color="inverse",
         )
     with c3:
         st.metric(

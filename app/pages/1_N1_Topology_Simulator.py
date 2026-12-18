@@ -357,7 +357,7 @@ def main() -> None:
         else:
             diff_cost = float(cur_row["peak_hour_cost_eur"]) - float(rd_ref["peak_hour_cost_eur"])
             cost_delta = f"{utils.fmt_eur(diff_cost)}/h vs Redispatch 2.0"
-            cost_d_color = "normal" if diff_cost <= 0 else "inverse"
+            cost_d_color = "inverse"
         st.metric(
             label="Peak-Hour Redispatch Cost (€/h)",
             value=utils.fmt_eur(cur_row["peak_hour_cost_eur"]),

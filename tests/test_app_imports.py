@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 import ast
+import json
 from pathlib import Path
 import sys
 
 import pytest
+from streamlit.proto.Metric_pb2 import Metric
 from streamlit.testing.v1 import AppTest
 import yaml
 
@@ -172,6 +174,8 @@ def test_n1_simulator_interactions_update_metrics() -> None:
     assert not at.exception
     assert at.metric[0].value == "126.88%"
     assert at.metric[2].value == "€684,613"
+    # Negative redispatch cost delta must render GREEN (delta_color="inverse")
+    assert at.metric[2].proto.color == Metric.MetricColor.GREEN
 
     # Switch outage to Normal (N-0) + Redispatch 2.0
     at.selectbox[0].set_value("Normal (N-0)").run()
@@ -181,14 +185,59 @@ def test_n1_simulator_interactions_update_metrics() -> None:
 
 
 def test_siting_and_ac_audit_interactions() -> None:
-    """Verify Page 4 scenario and thermal margin radio toggles execute cleanly."""
+    """Verify Page 4 delta_colors, dynamic scatter highlighting, and accurate caption."""
     page_path = PAGES_DIR / "3_Siting_and_AC_Audit.py"
     at = AppTest.from_file(str(page_path), default_timeout=20)
     at.run()
     assert not at.exception
 
+    # Overload reductions must render GREEN (delta_color="inverse")
+    assert at.metric[5].label == "AC Overloaded Line-Hours"
+    assert at.metric[5].proto.color == Metric.MetricColor.GREEN
+    assert at.metric[6].label == "AC Overloaded Trafo-Hours"
+    assert at.metric[6].proto.color == Metric.MetricColor.GREEN
+
+    # Default s_max_pu = 1.00 highlights 1.00 trace on top and dims 0.95
+    spec_100 = json.loads(at.get("plotly_chart")[2].proto.spec)
+    by_name_100 = {t.get("name"): t.get("marker") for t in spec_100["data"] if t.get("name")}
+    assert by_name_100["s_max_pu = 1.00 (100% DC limit) [Highlighted]"]["opacity"] == pytest.approx(0.72)
+    assert by_name_100["s_max_pu = 0.95 (95% DC limit) [Background]"]["opacity"] == pytest.approx(0.14)
+
+    # Toggle scenario & s_max_pu = 0.95 -> 0.95 trace becomes highlighted on top
     at.radio[0].set_value("+PST").run()
     at.radio[1].set_value(0.95).run()
     assert not at.exception
     for m in at.metric:
         assert "nan" not in str(m.value).lower()
+    spec_095 = json.loads(at.get("plotly_chart")[2].proto.spec)
+    by_name_095 = {t.get("name"): t.get("marker") for t in spec_095["data"] if t.get("name")}
+    assert by_name_095["s_max_pu = 0.95 (95% DC limit) [Highlighted]"]["opacity"] == pytest.approx(0.72)
+    assert by_name_095["s_max_pu = 1.00 (100% DC limit) [Background]"]["opacity"] == pytest.approx(0.14)
+
+    captions = "\n".join(str(c.value) for c in at.caption)
+    assert "1-in-5 systematic subsample" in captions
+    assert "stratified" not in captions.lower()
+
+
+def test_stress_week_and_operator_notes_labels_and_colors() -> None:
+    """Verify Page 3 curtailment delta color and Page 5 DC/AC overload count clarity."""
+    p3 = AppTest.from_file(str(PAGES_DIR / "2_168h_Stress_Week.py"), default_timeout=20).run()
+    assert not p3.exception
+    assert p3.metric[1].label == "PST Curtailment Reduction (H2)"
+    assert p3.metric[1].proto.color == Metric.MetricColor.GREEN
+
+    p5 = AppTest.from_file(str(PAGES_DIR / "4_Operator_Notes.py"), default_timeout=20).run()
+    assert not p5.exception
+    cols = set(p5.dataframe[0].value.columns)
+    assert "DC Overloaded Branches" in cols
+    assert "AC Overloaded Branches" in cols
+    assert "Overloaded Branches" not in cols
+    captions = "\n".join(str(c.value) for c in p5.caption)
+    assert "41` AC branches (`30` DC)" in captions
+
+
+def test_home_verdict_html_escaping() -> None:
+    """Verify Home.py escapes verdict text before unsafe_allow_html rendering."""
+    home_src = (APP_DIR / "Home.py").read_text(encoding="utf-8")
+    assert "verdict_esc = html.escape(verdict)" in home_src
+    assert "{verdict_esc}" in home_src

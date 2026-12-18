@@ -49,6 +49,8 @@ def main() -> None:
 
     # Pivot Mode A mitigated AC max loading for the top 5 outages
     piv = summary_df.pivot(index="outage_id", columns="scenario", values="max_loading_pct")
+    cp_ov = summary_df[summary_df["scenario"] == "Copper-Plate"].set_index("outage_id")["overloaded_line_count"]
+    top5["cp_ac_overload_count"] = top5["outage_line"].map(cp_ov).astype(int)
     top5["rd_ac_max_pct"] = top5["outage_line"].map(piv["Redispatch 2.0"])
     top5["pst_ac_max_pct"] = top5["outage_line"].map(piv["+PST"])
     top5["nb_ac_max_pct"] = top5["outage_line"].map(piv["+Netzbooster"])
@@ -108,19 +110,23 @@ def main() -> None:
             "Copper-Plate N-1 DC (%)": top5["n1_dc_max_loading_pct"].map(lambda x: f"{x:.2f}%"),
             "Copper-Plate N-1 AC (%)": top5["n1_ac_max_loading_pct"].map(lambda x: f"{x:.2f}%"),
             "Worst Overloaded Branch": top5["worst_branch"],
-            "Overloaded Branches": top5["n1_dc_overload_count"],
+            "DC Overloaded Branches": top5["n1_dc_overload_count"],
+            "AC Overloaded Branches": top5["cp_ac_overload_count"],
             "Redispatch 2.0 AC (%)": top5["rd_ac_max_pct"].map(lambda x: f"{x:.2f}%"),
             "+Netzbooster AC (%)": top5["nb_ac_max_pct"].map(lambda x: f"{x:.2f}%"),
         }
     )
     st.dataframe(postmortem_tbl, width="stretch", hide_index=True)
+    rank1 = top5.iloc[0]
     st.caption(
         "**Operator Takeaway:** All Top-5 worst N-1 faults sit on the **Northern wind export corridor**. "
-        "Tripping **`EHV Line 825`** (`EHV Bus 1968 ↔ EHV Bus 1559`, `990.7 MVA`) dumps loop flow onto "
-        "parallel **`EHV Line 520`** (`495.4 MVA`), spiking AC loading to **`809.99%`** (`825.53%` DC) and "
-        "overloading `41` branches under copper-plate clearing. Preventive N-1 SCLOPF keeps DC loading "
-        "strictly `<= 100.0%` across all Top-10 outages; residual `123%–127%` AC loading occurs only on "
-        "slack-adjacent lines (`EHV Line 410`/`426`) from single-slack active loss pickup and reactive Q flows (H4)."
+        f"Tripping **`{rank1['outage_line']}`** (`{rank1['bus0']} ↔ {rank1['bus1']}`, `{rank1['s_nom_mva']:.1f} MVA`) "
+        f"dumps loop flow onto parallel **`{rank1['worst_branch'].replace('Line:', '')}`**, spiking AC loading to "
+        f"**`{rank1['n1_ac_max_loading_pct']:.2f}%`** (`{rank1['n1_dc_max_loading_pct']:.2f}%` DC) and overloading "
+        f"`{int(rank1['cp_ac_overload_count'])}` AC branches (`{int(rank1['n1_dc_overload_count'])}` DC) under "
+        "copper-plate clearing. Preventive N-1 SCLOPF keeps DC loading strictly `<= 100.0%` across all Top-10 "
+        "outages; residual `123%–127%` AC loading occurs only on slack-adjacent lines (`EHV Line 410`/`426`) "
+        "from single-slack active loss pickup and reactive Q flows (H4)."
     )
 
     st.divider()

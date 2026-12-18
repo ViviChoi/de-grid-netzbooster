@@ -25,6 +25,7 @@ st.set_page_config(
 
 def _render_verdict_card(row: pd.Series) -> None:
     verdict = str(row["verdict"]).upper()
+    verdict_esc = html.escape(verdict)
     badge_cls = {
         "PASS": "verdict-badge-pass",
         "MIXED": "verdict-badge-mixed",
@@ -43,7 +44,7 @@ def _render_verdict_card(row: pd.Series) -> None:
         <div class="verdict-card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
                 <span style="font-weight:700; font-size:0.98rem; color:#0F4C81;">{hid} · {title}</span>
-                <span class="{badge_cls}">{verdict}</span>
+                <span class="{badge_cls}">{verdict_esc}</span>
             </div>
             <div style="font-size:0.94rem; font-weight:700; color:#111827; margin-bottom:0.25rem;">
                 {headline}
