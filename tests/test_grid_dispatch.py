@@ -140,9 +140,11 @@ def test_stage3_168h_n1_monotonicity_and_soc_conservation(
         assert res_c.dc_max_n1_loading_pct <= 100.0 + 1e-3
         assert res_c.total_redispatch_cost_eur <= res_b.total_redispatch_cost_eur + 1e-2
 
-        # Strict SOC bounds in [0, 1] and no simultaneous charge/discharge
+        # Strict SOC bounds in [0, 1], non-negative hourly loss cost, and no simultaneous charge/discharge
         assert (res_c.bess_soc_pu.to_numpy() >= -1e-6).all()
         assert (res_c.bess_soc_pu.to_numpy() <= 1.0 + 1e-6).all()
+        assert res_c.bess_loss_cost_eur >= -1e-6
+        assert (res_c.hourly_summary["bess_loss_cost_eur"] >= -1e-6).all()
         sim = (res_c.bess_p_store_mw > 1e-3) & (res_c.bess_p_dispatch_mw > 1e-3)
         assert not bool(sim.any().any()), f"{res_c.scenario_id} had simultaneous charge/discharge"
 
@@ -278,6 +280,8 @@ def test_receiving_site_and_noncyclic_initial_soc(
     assert (res_recv.status, res_recv.condition) == ("ok", "optimal")
     assert res_recv.dc_max_n1_loading_pct <= 100.0 + 1e-3
     assert res_recv.total_redispatch_cost_eur <= res_b.total_redispatch_cost_eur + 1e-2
+    assert res_recv.bess_loss_cost_eur >= -1e-6
+    assert (res_recv.hourly_summary["bess_loss_cost_eur"] >= -1e-6).all()
     assert (res_recv.bess_soc_pu.to_numpy() >= -1e-6).all()
     assert (res_recv.bess_soc_pu.to_numpy() <= 1.0 + 1e-6).all()
 
@@ -290,3 +294,40 @@ def test_receiving_site_and_noncyclic_initial_soc(
         prev = np.concatenate(([e_init], soc[:-1]))
         resid = soc - (prev + eta * pch - pdis / eta)
         assert float(np.max(np.abs(resid))) < 1e-4
+
+    # Fixed end_soc_pu=0.5 prevents free initial-SOC discharge on non-critical and receiving buses
+    res_recv_fixed = solve_redispatch_sclopf(
+        grid,
+        sw,
+        cp_24,
+        cfg,
+        outage_lines=outages,
+        scenario_id="C_Recv_2h_FixedEnd",
+        use_pst=True,
+        netzbooster=cands["receiving_load"],
+        cyclic_soc=False,
+        initial_soc_pu=0.5,
+        end_soc_pu=0.5,
+    )
+    assert (res_recv_fixed.status, res_recv_fixed.condition) == ("ok", "optimal")
+    assert res_recv_fixed.bess_loss_cost_eur >= -1e-6
+    assert (res_recv_fixed.hourly_summary["bess_loss_cost_eur"] >= -1e-6).all()
+    assert abs(float(res_recv_fixed.bess_soc_pu.iloc[-1].iloc[0]) - 0.5) < 1e-6
+
+    res_ctrl_fixed = solve_redispatch_sclopf(
+        grid,
+        sw,
+        cp_24,
+        cfg,
+        outage_lines=outages,
+        scenario_id="C_Ctrl_2h_FixedEnd",
+        use_pst=True,
+        netzbooster=cands["non_critical"],
+        cyclic_soc=False,
+        initial_soc_pu=0.5,
+        end_soc_pu=0.5,
+    )
+    assert res_ctrl_fixed.bess_loss_cost_eur >= -1e-6
+    assert (res_ctrl_fixed.hourly_summary["bess_loss_cost_eur"] >= -1e-6).all()
+    assert res_ctrl_fixed.bess_p_dispatch_mw.sum().sum() < 1e-3
+    assert abs(res_ctrl_fixed.total_redispatch_cost_eur - res_b.total_redispatch_cost_eur) < 1e-2

@@ -219,6 +219,7 @@ def solve_redispatch_sclopf(
     s_max_pu: float | None = None,
     cyclic_soc: bool = True,
     initial_soc_pu: float = 0.5,
+    end_soc_pu: float | None = None,
     bess_prevent_simultaneous: bool | str = "auto",
     bess_loss_cost_eur_mwh: float | None = None,
     tie_step_eur_mwh: float = 1e-6,
@@ -227,11 +228,21 @@ def solve_redispatch_sclopf(
 
     When ``netzbooster`` is provided:
     - ``bess_loss_cost_eur_mwh`` defaults to Stage 1 mean MCP (wholesale grid-loss
-      procurement cost on net BESS conversion losses ``p_store - p_dispatch``).
+      procurement cost on exact per-hour physical conversion losses
+      ``(1 - eta) * p_store + (1 / eta - 1) * p_dispatch``, ``eta = sqrt(RTE)``).
+    - When ``cyclic_soc=False``, ``initial_soc_pu`` sets the starting SOC and optional
+      ``end_soc_pu`` pins the terminal SOC at the final snapshot.
     - ``bess_prevent_simultaneous="auto"`` solves the fast pure LP first and
       automatically re-solves with binary complementarity only if any simultaneous
       charge/discharge hour (> 1e-3 MW) occurs.
     """
+    if cyclic_soc and end_soc_pu is not None:
+        raise ValueError("end_soc_pu can only be specified when cyclic_soc=False")
+    if not (0.0 <= float(initial_soc_pu) <= 1.0):
+        raise ValueError(f"initial_soc_pu must be in [0, 1], got {initial_soc_pu}")
+    if end_soc_pu is not None and not (0.0 <= float(end_soc_pu) <= 1.0):
+        raise ValueError(f"end_soc_pu must be in [0, 1], got {end_soc_pu}")
+
     if bess_loss_cost_eur_mwh is None and netzbooster is not None:
         bess_loss_cost_eur_mwh = float(stage1.mcp_tier_eur_mwh.mean())
 
@@ -248,6 +259,7 @@ def solve_redispatch_sclopf(
             s_max_pu=s_max_pu,
             cyclic_soc=cyclic_soc,
             initial_soc_pu=initial_soc_pu,
+            end_soc_pu=end_soc_pu,
             bess_prevent_simultaneous=False,
             bess_loss_cost_eur_mwh=bess_loss_cost_eur_mwh,
             tie_step_eur_mwh=tie_step_eur_mwh,
@@ -271,6 +283,7 @@ def solve_redispatch_sclopf(
                     s_max_pu=s_max_pu,
                     cyclic_soc=cyclic_soc,
                     initial_soc_pu=initial_soc_pu,
+                    end_soc_pu=end_soc_pu,
                     bess_prevent_simultaneous=True,
                     bess_loss_cost_eur_mwh=bess_loss_cost_eur_mwh,
                     tie_step_eur_mwh=tie_step_eur_mwh,
@@ -289,6 +302,7 @@ def solve_redispatch_sclopf(
         s_max_pu=s_max_pu,
         cyclic_soc=cyclic_soc,
         initial_soc_pu=initial_soc_pu,
+        end_soc_pu=end_soc_pu,
         bess_prevent_simultaneous=bool(bess_prevent_simultaneous),
         bess_loss_cost_eur_mwh=bess_loss_cost_eur_mwh,
         tie_step_eur_mwh=tie_step_eur_mwh,
@@ -307,6 +321,7 @@ def _solve_redispatch_sclopf_once(
     s_max_pu: float | None,
     cyclic_soc: bool,
     initial_soc_pu: float,
+    end_soc_pu: float | None,
     bess_prevent_simultaneous: bool,
     bess_loss_cost_eur_mwh: float | None,
     tie_step_eur_mwh: float,
@@ -335,8 +350,8 @@ def _solve_redispatch_sclopf_once(
 
     # Add Netzbooster StorageUnit(s) in Scenario C
     bess_names: list[str] = []
+    eta = math.sqrt(cfg.netzbooster.rte)
     if netzbooster is not None:
-        eta = math.sqrt(cfg.netzbooster.rte)
         for site in netzbooster.sites:
             e_nom = float(site.p_nom_mw) * float(netzbooster.duration_h)
             soc_init = 0.0 if cyclic_soc else float(initial_soc_pu) * e_nom
@@ -419,7 +434,24 @@ def _solve_redispatch_sclopf_once(
     # 3. Native BODF N-1 thermal constraints
     _attach_bodf_n1_constraints(n=n, outage_lines=outage_lines)
 
-    # 4. Physical StorageUnit non-simultaneous charge/discharge guard (optional MILP indicator)
+    # 4. StorageUnit terminal SOC pin (when non-cyclic & end_soc_pu specified) and
+    #    optional MILP simultaneous charge/discharge exclusivity
+    if bess_names and not cyclic_soc and end_soc_pu is not None and netzbooster is not None:
+        su_idx = pd.Index(bess_names, name="name")
+        e_end = xr.DataArray(
+            [
+                float(end_soc_pu) * float(site.p_nom_mw) * float(netzbooster.duration_h)
+                for site in netzbooster.sites
+            ],
+            coords=[su_idx],
+            dims=["name"],
+        )
+        m.add_constraints(
+            m.variables["StorageUnit-state_of_charge"].sel(snapshot=sns[-1], name=su_idx)
+            == e_end,
+            name="StorageUnit-end_soc_fixed",
+        )
+
     if bess_names and bess_prevent_simultaneous:
         su_idx = pd.Index(bess_names, name="name")
         p_store_var = m.variables["StorageUnit-p_store"].sel(name=su_idx)
@@ -477,9 +509,10 @@ def _solve_redispatch_sclopf_once(
     if bess_names:
         p_disp_su = m.variables["StorageUnit-p_dispatch"]
         p_store_su = m.variables["StorageUnit-p_store"]
+        conv_loss_expr = (1.0 - eta) * p_store_su + (1.0 / eta - 1.0) * p_disp_su
         obj_expr = obj_expr + float(cfg.netzbooster.c_deg_eur_mwh) * p_disp_su.sum()
         if eff_loss_cost > 0.0:
-            obj_expr = obj_expr + eff_loss_cost * (p_store_su - p_disp_su).sum()
+            obj_expr = obj_expr + eff_loss_cost * conv_loss_expr.sum()
 
     m.objective = obj_expr
 
@@ -524,7 +557,8 @@ def _solve_redispatch_sclopf_once(
         e_max = n.c.storage_units.static.loc[bess_names, "p_nom"] * n.c.storage_units.static.loc[bess_names, "max_hours"]
         bess_soc_pu = bess_soc_mwh.div(e_max, axis=1)
         deg_cost_h = bess_p_disp.sum(axis=1) * float(cfg.netzbooster.c_deg_eur_mwh)
-        loss_cost_h = (bess_p_store.sum(axis=1) - bess_p_disp.sum(axis=1)) * eff_loss_cost
+        conv_loss_h = (1.0 - eta) * bess_p_store.sum(axis=1) + (1.0 / eta - 1.0) * bess_p_disp.sum(axis=1)
+        loss_cost_h = conv_loss_h * eff_loss_cost
     else:
         bess_p_store = pd.DataFrame(index=sns)
         bess_p_disp = pd.DataFrame(index=sns)
