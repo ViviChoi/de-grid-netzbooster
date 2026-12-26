@@ -1,7 +1,7 @@
 # Implementation Plan — `04_DE_grid_netzbooster`
 
 > **Spec Authority**: [PROMPT_CLAUDE_CODE_ZH.md](../PROMPT_CLAUDE_CODE_ZH.md) and [00_MASTER_BLUEPRINT_ZH.md](../../00_MASTER_BLUEPRINT_ZH.md)
-> **Target Repo**: `/Users/macmini/Desktop/battery Project/04_DE_grid_netzbooster` (local branch `feat/de-grid-netzbooster`; **NEVER create remote GitHub repo or `git push`**).
+> **Target Repo**: `<path-to-repo>/04_DE_grid_netzbooster` (local branch `feat/de-grid-netzbooster`; **NEVER create remote GitHub repo or `git push`**).
 
 ## Global Constraints
 

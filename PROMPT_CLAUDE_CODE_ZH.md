@@ -8,7 +8,7 @@
 1. **零 Token 开箱即跑**：本项目核心拓扑与负荷/风光时序直接来自德国开源标准库 `simbench`（380/220 kV 超高压主网），**无需申请任何 API Key**，今天即可启动！
 2. **在本目录启动第 1 接力段**：在终端运行：
    ```bash
-   cd "/Users/macmini/Desktop/battery Project/04_DE_grid_netzbooster"
+   cd "<path-to-repo>/04_DE_grid_netzbooster"
    claude
    ```
    把下方从 **“任务书开始”** 到 **“任务书结束”** 的全文粘贴发给 Claude Code。
