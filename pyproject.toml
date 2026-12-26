@@ -9,7 +9,8 @@ description = "Open German EHV congestion, Redispatch 2.0, and Netzbooster BESS 
 license = {text = "MIT"}
 requires-python = ">=3.11,<3.12"
 authors = [
-    {name = "Jiawen"}
+    {name = "Jiawen"},
+    {name = "ViviChoi"},
 ]
 dependencies = []
 

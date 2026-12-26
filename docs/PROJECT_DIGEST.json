@@ -3,7 +3,7 @@
   "project": {
     "name": "de-grid-netzbooster",
     "title": "German EHV Congestion, Redispatch 2.0 & Netzbooster Workbench",
-    "license": "MIT (Copyright 2026 Jiawen)",
+    "license": "MIT (Copyright 2026 Jiawen and ViviChoi)",
     "branch": "feat/de-grid-netzbooster",
     "publication_status": "local_only_pending_release",
     "honesty_notice": "Stylized Open German EHV Benchmark (SimBench 1-EHV-mixed) \u00b7 PyPSA SCLOPF + AC Power Flow Verified \u2014 NOT confidential TSO SCADA topology.",

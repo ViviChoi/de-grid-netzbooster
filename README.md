@@ -4,7 +4,7 @@ Two-stage market-grid coupling simulation workbench quantifying how Germany's No
 
 > **Honesty & Data Notice:** Stylized Open German EHV Benchmark (**SimBench `1-EHV-mixed--0-sw`**, 571 buses / 849 lines / 209 transformers) · **PyPSA DC-SCLOPF + Full AC Power Flow Verified** (`pandapower` cross-check `max |ΔV| <= 8.37e-14 p.u.`) — **NOT confidential TSO SCADA topology, statutory dispatch tariffs, or national annual totals.** Do not extrapolate 168-hour simulation results linearly to Germany-wide annual Redispatch 2.0 figures.
 
-**Deployment Status:** Local release candidate on branch `feat/de-grid-netzbooster` · **GitHub Repo / Live Streamlit Cloud URL:** *Pending publication (placeholder — repo intentionally kept local until user review)*
+**Deployment Status:** Local release candidate on branch `main` · **GitHub Repo / Live Streamlit Cloud URL:** *Pending publication (placeholder — repo intentionally kept local until user review)*
 
 ---
 
@@ -186,14 +186,15 @@ make app              # launches the 5-page English Streamlit cockpit locally
 ├── requirements.txt                    # Web-only deploy deps (Streamlit Cloud ready)
 ├── requirements-pipeline.txt           # Offline simulation & test deps
 ├── pyproject.toml                      # Package metadata (de-grid, Python 3.11, MIT)
-└── LICENSE                             # MIT License (Copyright 2026 Jiawen)
+└── LICENSE                             # MIT License (Copyright 2026 Jiawen and ViviChoi)
 ```
 
 ---
 
-## License & References
+## Authors, License & References
 
-- **License:** [MIT License](LICENSE) — `Copyright (c) 2026 Jiawen`.
+- **Authors:** [Jiawen (@JW2000Cc)](https://github.com/JW2000Cc) & [ViviChoi (@ViviChoi)](https://github.com/ViviChoi)
+- **License:** [MIT License](LICENSE) — `Copyright (c) 2026 Jiawen and ViviChoi`.
 - **Technical & Regulatory Citations:** See [docs/REFERENCES.md](docs/REFERENCES.md) for full citations (SimBench, PyPSA, Hörsch & Ronellenfitsch cycle-flow LOPF, pandapower, HiGHS, Bundesnetzagentur/SMARD, Netztransparenz.de, Energy-Charts, and TransnetBW Netzbooster Kupferzell).
 - **Engineering ADRs:** See [docs/DEVIATIONS.md](docs/DEVIATIONS.md) (`DEV-001` through `DEV-009`).
 - **Machine-Readable Summary:** See [docs/PROJECT_DIGEST.json](docs/PROJECT_DIGEST.json).
