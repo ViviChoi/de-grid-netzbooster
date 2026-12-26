@@ -28,7 +28,7 @@ HONESTY_BANNER_TEXT = (
 FOOTER_TEXT = (
     "Grid: Open SimBench EHV (Fraunhofer IEE). "
     "Engine: PyPSA (SCLOPF), pandapower (AC PF) & HiGHS. "
-    "MIT License — [GitHub Repo: link pending joint release]"
+    "MIT License — https://github.com/ViviChoi/de-grid-netzbooster"
 )
 
 # Okabe-Ito colorblind-safe palette + semantic grid colors

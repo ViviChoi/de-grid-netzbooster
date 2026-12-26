@@ -4,7 +4,7 @@ Two-stage market-grid coupling simulation workbench quantifying how Germany's No
 
 > **Honesty & Data Notice:** Stylized Open German EHV Benchmark (**SimBench `1-EHV-mixed--0-sw`**, 571 buses / 849 lines / 209 transformers) · **PyPSA DC-SCLOPF + Full AC Power Flow Verified** (`pandapower` cross-check `max |ΔV| <= 8.37e-14 p.u.`) — **NOT confidential TSO SCADA topology, statutory dispatch tariffs, or national annual totals.** Do not extrapolate 168-hour simulation results linearly to Germany-wide annual Redispatch 2.0 figures.
 
-**Deployment Status:** Local release candidate on branch `main` · **GitHub Repo / Live Streamlit Cloud URL:** *Pending publication (placeholder — repo intentionally kept local until user review)*
+[![Live App: Streamlit Cloud](https://img.shields.io/badge/Live%20App-Streamlit%20Cloud-FF4B4B?logo=streamlit&logoColor=white)](https://de-grid-netzbooster.streamlit.app) **Live Interactive Cockpit:** [https://de-grid-netzbooster.streamlit.app](https://de-grid-netzbooster.streamlit.app) · **GitHub Repo:** [ViviChoi/de-grid-netzbooster](https://github.com/ViviChoi/de-grid-netzbooster)
 
 ---
 
@@ -194,6 +194,7 @@ make app              # launches the 5-page English Streamlit cockpit locally
 ## Authors, License & References
 
 - **Authors:** [Jiawen (@JW2000Cc)](https://github.com/JW2000Cc) & [ViviChoi (@ViviChoi)](https://github.com/ViviChoi)
+- **Companion Germany Market Project (Track 1):** [de-bess-arbitrage](https://github.com/ViviChoi/de-bess-arbitrage) ([Live App](https://de-bess-arbitrage.streamlit.app)) — Germany (`DE-LU`) Day-Ahead BESS Arbitrage & Stochastic CVaR80 MILP Workbench
 - **License:** [MIT License](LICENSE) — `Copyright (c) 2026 Jiawen and ViviChoi`.
 - **Technical & Regulatory Citations:** See [docs/REFERENCES.md](docs/REFERENCES.md) for full citations (SimBench, PyPSA, Hörsch & Ronellenfitsch cycle-flow LOPF, pandapower, HiGHS, Bundesnetzagentur/SMARD, Netztransparenz.de, Energy-Charts, and TransnetBW Netzbooster Kupferzell).
 - **Engineering ADRs:** See [docs/DEVIATIONS.md](docs/DEVIATIONS.md) (`DEV-001` through `DEV-009`).
